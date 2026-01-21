@@ -1,0 +1,29 @@
+{
+  "name": "hybrid_rag",
+  "version": "1.0.0",
+  "description": "> **Enterprise Code Intelligence with Sandbox-Isolated Processing**\r >\r > MVP-Focused • Sandbox Architecture • LangGraph Orchestration • Multi-Model Support",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OrydleAI/Hybrid_RAG.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/OrydleAI/Hybrid_RAG/issues"
+  },
+  "homepage": "https://github.com/OrydleAI/Hybrid_RAG#readme",
+  "dependencies": {
+    "@daytonaio/sdk": "^0.134.0",
+    "axios": "^1.13.2",
+    "dotenv": "^17.2.3",
+    "tree-sitter": "^0.21.1",
+    "tree-sitter-python": "^0.21.0",
+    "tree-sitter-typescript": "^0.21.1"
+  }
+}
