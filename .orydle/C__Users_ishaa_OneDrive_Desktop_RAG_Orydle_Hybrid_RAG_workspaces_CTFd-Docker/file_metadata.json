@@ -1,0 +1,35 @@
+{
+  "models.py": {
+    "file_path": "models.py",
+    "file_hash": "bee00c524de79fa0846d22fe8863d68a5071644dff6e8f13c9be4c2a17f93eb1",
+    "language": "python",
+    "symbol_count": 3,
+    "import_count": 1,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.247762",
+    "embedding_model": "voyage-code-2"
+  },
+  "utils.py": {
+    "file_path": "utils.py",
+    "file_hash": "8577f4bc1c218ec75f77920d3df33f28efd0274d712bddf73b24b1ed877d7ee5",
+    "language": "python",
+    "symbol_count": 10,
+    "import_count": 7,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.248762",
+    "embedding_model": "voyage-code-2"
+  },
+  "__init__.py": {
+    "file_path": "__init__.py",
+    "file_hash": "f5838ac409221ec0e796f5066fa26ea67256fc22828ab9fa0b325fea2356824a",
+    "language": "python",
+    "symbol_count": 7,
+    "import_count": 5,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.250770",
+    "embedding_model": "voyage-code-2"
+  }
+}

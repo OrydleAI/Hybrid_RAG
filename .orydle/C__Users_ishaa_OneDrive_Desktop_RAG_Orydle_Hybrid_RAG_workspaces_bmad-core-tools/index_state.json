@@ -1,0 +1,10 @@
+{
+  "sandbox_id": "mock_sandbox_bmad-core-tools",
+  "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\bmad-core-tools",
+  "total_files": 0,
+  "total_symbols": 0,
+  "total_chunks": 0,
+  "embedding_model": "voyage-code-2",
+  "last_indexed": "2026-01-28T23:49:50.499699",
+  "file_states": {}
+}

@@ -1,0 +1,178 @@
+{
+  "config.js": {
+    "file_path": "config.js",
+    "file_hash": "0fb7e8ca2987b02938d9514c48c4cbfc2e458f5f8585f621f82bd62a572120f0",
+    "language": "javascript",
+    "symbol_count": 0,
+    "import_count": 0,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.554207",
+    "embedding_model": "voyage-code-2"
+  },
+  "fetch.js": {
+    "file_path": "fetch.js",
+    "file_hash": "e146edda0dca5405fcfb16ec1207cf30b5cb274aa68243d0ea3365712b5600d4",
+    "language": "javascript",
+    "symbol_count": 1,
+    "import_count": 2,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.555214",
+    "embedding_model": "voyage-code-2"
+  },
+  "forms.js": {
+    "file_path": "forms.js",
+    "file_hash": "80801754e21ba057ccb28af7356839c196ecbb113882bdf9480334294f13bc77",
+    "language": "javascript",
+    "symbol_count": 9,
+    "import_count": 0,
+    "export_count": 1,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.558485",
+    "embedding_model": "voyage-code-2"
+  },
+  "main.js": {
+    "file_path": "main.js",
+    "file_hash": "6205ad0aca43bb6d0fc656d43df87e69a485d2e149b9150f4cb8e0c35552cf24",
+    "language": "javascript",
+    "symbol_count": 20,
+    "import_count": 16,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.560478",
+    "embedding_model": "voyage-code-2"
+  },
+  "ui.js": {
+    "file_path": "ui.js",
+    "file_hash": "49c5c3ae58ae2e04b7d91aacc40f566943dc3b785ede86c1beda57c922b03026",
+    "language": "javascript",
+    "symbol_count": 17,
+    "import_count": 3,
+    "export_count": 5,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.562478",
+    "embedding_model": "voyage-code-2"
+  },
+  "events\\controller.js": {
+    "file_path": "events\\controller.js",
+    "file_hash": "f87701a5b059c7d6d9243061fc8f47e48f33ba8fec15b19c63eb972e5cad4c1b",
+    "language": "javascript",
+    "symbol_count": 15,
+    "import_count": 0,
+    "export_count": 1,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.563478",
+    "embedding_model": "voyage-code-2"
+  },
+  "events\\counter.js": {
+    "file_path": "events\\counter.js",
+    "file_hash": "a37182e58d9a25106041044031b42fb74e5c83b6389d07b10788fc10869ef144",
+    "language": "javascript",
+    "symbol_count": 18,
+    "import_count": 0,
+    "export_count": 9,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.565998",
+    "embedding_model": "voyage-code-2"
+  },
+  "events\\main.js": {
+    "file_path": "events\\main.js",
+    "file_hash": "80b27bf0fb964b5ceb4a8cfd70cc9d67ba590727c0bd8dd65c454ebcb5b8806e",
+    "language": "javascript",
+    "symbol_count": 6,
+    "import_count": 4,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.568991",
+    "embedding_model": "voyage-code-2"
+  },
+  "pages\\challenge.js": {
+    "file_path": "pages\\challenge.js",
+    "file_hash": "f7edfea63695ea9d2468d59a722b80413013f6550c3e988ceb0ef266ff4e89dd",
+    "language": "javascript",
+    "symbol_count": 40,
+    "import_count": 3,
+    "export_count": 15,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.570997",
+    "embedding_model": "voyage-code-2"
+  },
+  "pages\\challenges.js": {
+    "file_path": "pages\\challenges.js",
+    "file_hash": "bf7be605fd5b58574b365b2c43fdf60d16cdaba63e0bff8d72f430021bc30e56",
+    "language": "javascript",
+    "symbol_count": 11,
+    "import_count": 1,
+    "export_count": 3,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.571995",
+    "embedding_model": "voyage-code-2"
+  },
+  "pages\\scoreboard.js": {
+    "file_path": "pages\\scoreboard.js",
+    "file_hash": "bf83e6b48133e9c82c421d3570018e216f12b3d1c5d0ba6ccabb6f499f79c064",
+    "language": "javascript",
+    "symbol_count": 11,
+    "import_count": 1,
+    "export_count": 3,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.573999",
+    "embedding_model": "voyage-code-2"
+  },
+  "pages\\settings.js": {
+    "file_path": "pages\\settings.js",
+    "file_hash": "712695b7f5a79726da4f4911d103b7740e66e7cb1771100f78c044f098c51d1a",
+    "language": "javascript",
+    "symbol_count": 6,
+    "import_count": 1,
+    "export_count": 3,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.575989",
+    "embedding_model": "voyage-code-2"
+  },
+  "pages\\teams.js": {
+    "file_path": "pages\\teams.js",
+    "file_hash": "5ff0810d5c0479bde8df12d43e0dc9e43a2750c25f6662753e62390b7ec647e4",
+    "language": "javascript",
+    "symbol_count": 18,
+    "import_count": 1,
+    "export_count": 7,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.576997",
+    "embedding_model": "voyage-code-2"
+  },
+  "pages\\users.js": {
+    "file_path": "pages\\users.js",
+    "file_hash": "1f3eb4d846fb664993926a7120e8c20fb7fd02d5d3e83a5212a9da99538d4dcf",
+    "language": "javascript",
+    "symbol_count": 14,
+    "import_count": 1,
+    "export_count": 5,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.578297",
+    "embedding_model": "voyage-code-2"
+  },
+  "utils\\ajax.js": {
+    "file_path": "utils\\ajax.js",
+    "file_hash": "9afec60bca34553cc39690ebe4f909037d301c0442a2b6c2df18711170429e9f",
+    "language": "javascript",
+    "symbol_count": 3,
+    "import_count": 0,
+    "export_count": 1,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.580289",
+    "embedding_model": "voyage-code-2"
+  },
+  "utils\\html.js": {
+    "file_path": "utils\\html.js",
+    "file_hash": "043f594e2543226fa4094ba531bbf9079e5912432bfcddaaa1d26d8de3685dfe",
+    "language": "javascript",
+    "symbol_count": 4,
+    "import_count": 0,
+    "export_count": 2,
+    "chunk_count": 0,
+    "indexed_at": "2026-02-01T18:37:49.582289",
+    "embedding_model": "voyage-code-2"
+  }
+}

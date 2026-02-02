@@ -1,0 +1,10 @@
+{
+  "sandbox_id": "mock_sandbox_aptamer",
+  "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\aptamer",
+  "total_files": 0,
+  "total_symbols": 0,
+  "total_chunks": 0,
+  "embedding_model": "voyage-code-2",
+  "last_indexed": "2026-01-25T01:59:02.438579",
+  "file_states": {}
+}

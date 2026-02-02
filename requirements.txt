@@ -1,0 +1,22 @@
+tree-sitter>=0.21.0
+pydantic>=2.0.0
+aiohttp>=3.9.0
+redis>=5.0.0
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+fastapi>=0.109.0
+uvicorn>=0.27.0
+
+# LLM Providers (install at least one)
+anthropic>=0.18.0
+openai>=1.12.0
+# google-generativeai>=0.4.0  # Optional: for Gemini
+
+# Web Research (optional)
+duckduckgo-search>=4.0.0
+# tavily-python>=0.3.0  # Optional: for production web search
+
+# GraphRAG Dependencies
+networkx>=3.0.0                    # Graph operations
+graspologic>=3.0.0                 # Leiden community detection (optional but recommended)
+# scipy>=1.10.0                    # Required by graspologic (usually auto-installed)

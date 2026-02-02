@@ -1,0 +1,10 @@
+{
+  "sandbox_id": "mock_sandbox_demo-repository",
+  "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\workspaces\\demo-repository",
+  "total_files": 0,
+  "total_symbols": 0,
+  "total_chunks": 0,
+  "embedding_model": "voyage-code-2",
+  "last_indexed": "2026-01-29T21:53:07.238462",
+  "file_states": {}
+}

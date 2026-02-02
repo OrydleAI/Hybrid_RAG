@@ -1,0 +1,13 @@
+{
+  "src\\index.ts": {
+    "file_path": "src\\index.ts",
+    "file_hash": "c253d3d37a0be05180a31b98d502ee659d0c319c14344bb432280700b541ca19",
+    "language": "typescript",
+    "symbol_count": 17,
+    "import_count": 2,
+    "export_count": 3,
+    "chunk_count": 0,
+    "indexed_at": "2026-01-31T02:58:27.965102",
+    "embedding_model": "voyage-code-2"
+  }
+}

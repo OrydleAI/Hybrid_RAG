@@ -1,0 +1,17 @@
+{
+  "sandbox_id": "mock_sandbox_AICHESSCOMPILER",
+  "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\AICHESSCOMPILER",
+  "total_files": 6,
+  "total_symbols": 50,
+  "total_chunks": 50,
+  "embedding_model": "voyage-code-2",
+  "last_indexed": "2026-01-28T21:55:27.921827",
+  "file_states": {
+    "competition.py": "56eb7bb3027e94cc648f15d3e7fc21615c013d9b9c74cf22729760177fc1dca2",
+    "practical.py": "dc4a9806d10dce93b99c2a5ae6fae9d83d40fece6a373cf0e54f9523f766b64e",
+    "template_bot.py": "af804714572a7ae6dd228b073457e3c43122cfddf41e91b1c396185a3a5bfde5",
+    "bots\\example_bot1.py": "71e0a08411dbe0ca20a90930b60beeab96b77897d9804c11d2739100f5ec4456",
+    "bots\\example_bot2.py": "c2892eb86abc927a68e667b85ecaf73212187a8fb4a8dc23be6d33feb611571d",
+    "bots\\shobhit_chessbot.py": "fdf150e51676b5e2c1e4b9768d541ef79960499d3854aa5d717af8cf7339ecdc"
+  }
+}

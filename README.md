@@ -6,6 +6,87 @@
 
 ---
 
+## Quick Start: LLM Integration
+
+### Environment Variables
+
+Set at least ONE LLM provider API key:
+
+```bash
+# Primary (recommended)
+export ANTHROPIC_API_KEY="sk-ant-..."
+# or
+export CLAUDE_API_KEY="sk-ant-..."
+
+# Fallback
+export OPENAI_API_KEY="sk-..."
+
+# Alternative
+export GOOGLE_API_KEY="..."
+# or
+export GEMINI_API_KEY="..."
+
+# Optional: Web search augmentation
+export TAVILY_API_KEY="tvly-..."
+```
+
+### Running the API
+
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Start the server
+python api.py
+# or
+uvicorn api:app --reload --host 0.0.0.0 --port 8000
+```
+
+### Example API Usage
+
+```bash
+# Check LLM status
+curl http://localhost:8000/api/llm/status
+
+# Import a repository
+curl -X POST http://localhost:8000/api/repos/import \
+  -H "Content-Type: application/json" \
+  -d '{"local_path": "./workspaces/my-project"}'
+
+# Index the repository (returns repo_id)
+curl -X POST http://localhost:8000/api/repos/{repo_id}/index
+
+# Ask a question
+curl -X POST http://localhost:8000/api/ask \
+  -H "Content-Type: application/json" \
+  -d '{
+    "question": "How does authentication work in this codebase?",
+    "repo_id": null,
+    "include_web_search": false,
+    "max_retrievals": 8
+  }'
+```
+
+### Response Format
+
+```json
+{
+  "answer": "Based on the code context...",
+  "used_retrievals": [
+    {"id": "file1:10:func", "file": "src/auth.py", "line": 10, "score": 0.95, "source": "vector"}
+  ],
+  "llm_provider": "anthropic",
+  "model": "claude-sonnet-4-20250514",
+  "prompt_tokens": 1500,
+  "completion_tokens": 400,
+  "latency_ms": 2500.5,
+  "cached": false,
+  "web_results": null
+}
+```
+
+---
+
 ## Table of Contents
 
 1. [MVP System Overview](#1-mvp-system-overview)

@@ -1,0 +1,368 @@
+# ============================================
+# Python .gitignore for Hybrid RAG Project
+# ============================================
+
+# -----------------
+# Python Bytecode
+# -----------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# -----------------
+# Virtual Environments
+# -----------------
+venv/
+.venv/
+env/
+.env/
+ENV/
+env.bak/
+venv.bak/
+
+# -----------------
+# Distribution / Packaging
+# -----------------
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# -----------------
+# PyInstaller
+# -----------------
+*.manifest
+*.spec
+
+# -----------------
+# Installer logs
+# -----------------
+pip-log.txt
+pip-delete-this-directory.txt
+
+# -----------------
+# Unit test / coverage
+# -----------------
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+pytest_cache/
+
+# -----------------
+# Translations
+# -----------------
+*.mo
+*.pot
+
+# -----------------
+# Jupyter Notebook
+# -----------------
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# -----------------
+# IPython
+# -----------------
+profile_default/
+ipython_config.py
+
+# -----------------
+# pyenv
+# -----------------
+.python-version
+
+# -----------------
+# pipenv
+# -----------------
+Pipfile.lock
+
+# -----------------
+# Poetry
+# -----------------
+poetry.lock
+
+# -----------------
+# pdm
+# -----------------
+.pdm.toml
+pdm.lock
+
+# -----------------
+# PEP 582
+# -----------------
+__pypackages__/
+
+# -----------------
+# Celery
+# -----------------
+celerybeat-schedule
+celerybeat.pid
+
+# -----------------
+# SageMath
+# -----------------
+*.sage.py
+
+# -----------------
+# Environments
+# -----------------
+.env
+.env.local
+.env.*.local
+*.env
+.envrc
+
+# -----------------
+# Spyder
+# -----------------
+.spyderproject
+.spyproject
+
+# -----------------
+# Rope
+# -----------------
+.ropeproject
+
+# -----------------
+# mkdocs
+# -----------------
+/site
+
+# -----------------
+# mypy
+# -----------------
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# -----------------
+# Pyre
+# -----------------
+.pyre/
+
+# -----------------
+# pytype
+# -----------------
+.pytype/
+
+# -----------------
+# Cython
+# -----------------
+cython_debug/
+
+# ============================================
+# IDE / Editor Specific
+# ============================================
+
+# -----------------
+# VS Code
+# -----------------
+.vscode/
+*.code-workspace
+.history/
+
+# -----------------
+# PyCharm / JetBrains
+# -----------------
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# -----------------
+# Sublime Text
+# -----------------
+*.sublime-project
+*.sublime-workspace
+
+# -----------------
+# Vim
+# -----------------
+*.swp
+*.swo
+*.swn
+*~
+.netrwhist
+
+# -----------------
+# Emacs
+# -----------------
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# ============================================
+# OS Specific
+# ============================================
+
+# -----------------
+# macOS
+# -----------------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# -----------------
+# Windows
+# -----------------
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# -----------------
+# Linux
+# -----------------
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ============================================
+# Project Specific - Hybrid RAG
+# ============================================
+
+# -----------------
+# Workspaces (cloned repos)
+# -----------------
+workspaces/
+
+# -----------------
+# Orydle cache/data
+# -----------------
+.orydle/
+
+# -----------------
+# Sandbox state persistence
+# -----------------
+.sandbox_state.json
+
+# -----------------
+# Memory data (LLM context)
+# -----------------
+memory_data/
+
+# -----------------
+# Vector store data
+# -----------------
+*.faiss
+*.index
+vector_data/
+embeddings_cache/
+
+# -----------------
+# Graph persistence
+# -----------------
+graph_data/
+*.graph
+*.graphml
+
+# -----------------
+# Log files
+# -----------------
+*.log
+logs/
+*.log.*
+
+# -----------------
+# Temporary files
+# -----------------
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# -----------------
+# Database files
+# -----------------
+*.db
+*.sqlite
+*.sqlite3
+
+# -----------------
+# Secrets / Credentials
+# -----------------
+secrets/
+credentials/
+*.pem
+*.key
+*.crt
+*.p12
+
+# -----------------
+# Model files (large)
+# -----------------
+models/
+*.bin
+*.onnx
+*.pt
+*.pth
+*.safetensors
+*.gguf
+
+# -----------------
+# Test output
+# -----------------
+test_output/
+test_results/
+
+# ============================================
+# Documentation Build
+# ============================================
+docs/_build/
+docs/build/
+site/
+
+# ============================================
+# Misc
+# ============================================
+*.bak
+*.orig
+*.rej
+.benchmarks/
+.profiling/
+profile_output/

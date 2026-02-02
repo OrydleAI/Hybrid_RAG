@@ -1,0 +1,13 @@
+{
+  "main.py": {
+    "file_path": "main.py",
+    "file_hash": "60bd6896241d477fd6b6fc293a065cedb3485de37fd7df28c92b655733a384ea",
+    "language": "python",
+    "symbol_count": 16,
+    "import_count": 6,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-01-31T02:58:28.417074",
+    "embedding_model": "voyage-code-2"
+  }
+}
