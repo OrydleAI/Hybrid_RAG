@@ -1712,14 +1712,7 @@ async def read_file(repo_id: str, path: str):
 
 @app.post("/api/graphrag/process")
 async def graphrag_process(request: GraphRAGProcessRequest, background_tasks: BackgroundTasks):
-    """
-    Process a repository with the GraphRAG pipeline.
-    
-    This runs:
-    1. LLM-based entity extraction
-    2. Leiden community detection
-    3. Hierarchical community summarization
-    """
+
     sandbox = manager.get_sandbox(request.repo_id)
     
     # Initialize GraphRAG on sandbox if not already done

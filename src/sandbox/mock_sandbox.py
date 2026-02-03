@@ -1,8 +1,4 @@
-"""
-Mock sandbox for local testing without Daytona.
-Provides the same interface as the real sandbox for development and testing.
-Includes Graph RAG layer for hybrid retrieval.
-"""
+
 import os
 import asyncio
 import logging
