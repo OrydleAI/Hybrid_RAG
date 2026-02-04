@@ -3,6 +3,7 @@ LSP (Language Server Protocol) client for enriching symbols with type informatio
 Provides definition, references, and hover information.
 """
 import asyncio
+from asyncio.log import logger
 import json
 import os
 import subprocess
@@ -11,6 +12,7 @@ from pathlib import Path
 from typing import Optional, List, Dict, Any, Tuple
 from dataclasses import dataclass
 from abc import ABC, abstractmethod
+from venv import logger
 
 from src.models.symbols import Symbol, Position, LSPEnrichment
 
@@ -291,31 +293,38 @@ class StdioLSPClient(BaseLSPClient):
             # Clean up on any error
             await self.shutdown()
             raise
-    
     async def shutdown(self):
-        """Shutdown the LSP server."""
-        if self._initialized:
-            try:
-                await self._send_request("shutdown", None)
-                await self._send_notification("exit", None)
-            except:
-                pass
-        
-        if self._reader_task:
-            self._reader_task.cancel()
-            try:
-                await self._reader_task
-            except asyncio.CancelledError:
-                pass
-        
-        if self.process:
-            self.process.terminate()
-            try:
-                self.process.wait(timeout=5)
-            except:
-                self.process.kill()
-        
-        self._initialized = False
+     """Shutdown the LSP server."""
+     # Clear pending requests
+     self._pending.clear()
+    
+     # Send shutdown with timeout
+     if self._initialized:
+        try:
+            await asyncio.wait_for(
+                self._send_request("shutdown", None), 
+                timeout=5.0
+            )
+        except asyncio.TimeoutError:
+            logger.warning("LSP shutdown timed out")
+    
+     # Use non-blocking process termination
+     if self.process:
+        self.process.terminate()
+        try:
+            await asyncio.wait_for(
+                asyncio.get_event_loop().run_in_executor(
+                    None, self.process.wait
+                ),
+                timeout=5.0
+            )
+        except asyncio.TimeoutError:
+            self.process.kill()
+        finally:
+            # Explicitly close pipes
+            for pipe in [self.process.stdin, self.process.stdout, self.process.stderr]:
+                if pipe:
+                    pipe.close()
     
     async def get_definition(self, file_path: str, position: Position) -> Optional[LSPLocation]:
         """Get definition location."""
@@ -505,19 +514,27 @@ class StdioLSPClient(BaseLSPClient):
         self.process.stdin.flush()
     
     async def _read_responses(self):
-        """Background task to read LSP responses."""
+        """Background task to read LSP responses (buffered and timeout protected)."""
         if not self.process or not self.process.stdout:
             return
         
         buffer = b""
+        loop = asyncio.get_event_loop()
         
         while True:
             try:
-                # Read header
-                chunk = await asyncio.get_event_loop().run_in_executor(
-                    None, 
-                    lambda: self.process.stdout.read(1)
-                )
+                # Read in 4KB chunks for efficiency
+                try:
+                    chunk = await asyncio.wait_for(
+                        loop.run_in_executor(
+                            None,
+                            lambda: self.process.stdout.read(4096)
+                        ),
+                        timeout=30.0
+                    )
+                except asyncio.TimeoutError:
+                    logger.warning("LSP response read timed out")
+                    break
                 
                 if not chunk:
                     break
@@ -551,10 +568,11 @@ class StdioLSPClient(BaseLSPClient):
                     try:
                         message = json.loads(content.decode())
                         self._handle_message(message)
-                    except json.JSONDecodeError:
-                        pass
+                    except json.JSONDecodeError as e:
+                        logger.warning(f"Failed to parse LSP message: {e}")
                     
             except Exception as e:
+                logger.error(f"LSP response reader error: {e}")
                 break
     
     def _handle_message(self, message: Dict):
