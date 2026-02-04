@@ -1,0 +1,486 @@
+{
+  "sandboxes": {
+    "mock_sandbox_Hybrid_RAG": {
+      "id": "mock_sandbox_Hybrid_RAG",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_CTFd": {
+      "id": "mock_sandbox_CTFd",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\CTFd",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_themes": {
+      "id": "mock_sandbox_themes",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\themes",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_ctfcli": {
+      "id": "mock_sandbox_ctfcli",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\ctfcli",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_plugins": {
+      "id": "mock_sandbox_plugins",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\plugins",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_CTFd-Docker": {
+      "id": "mock_sandbox_CTFd-Docker",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\CTFd-Docker",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_snicat": {
+      "id": "mock_sandbox_snicat",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\snicat",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_tourist": {
+      "id": "mock_sandbox_tourist",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\tourist",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_CTFd.js": {
+      "id": "mock_sandbox_CTFd.js",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\CTFd.js",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_core-theme": {
+      "id": "mock_sandbox_core-theme",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\core-theme",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_core-beta": {
+      "id": "mock_sandbox_core-beta",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\core-beta",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_BMAD-METHOD": {
+      "id": "mock_sandbox_BMAD-METHOD",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\workspaces\\BMAD-METHOD",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_bmad-method-wds-expansion": {
+      "id": "mock_sandbox_bmad-method-wds-expansion",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\workspaces\\bmad-method-wds-expansion",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_bmad-bundles": {
+      "id": "mock_sandbox_bmad-bundles",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\workspaces\\bmad-bundles",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_bmad-method-test-architecture-enterprise": {
+      "id": "mock_sandbox_bmad-method-test-architecture-enterprise",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\workspaces\\bmad-method-test-architecture-enterprise",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_bmad-builder": {
+      "id": "mock_sandbox_bmad-builder",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\workspaces\\bmad-builder",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_bmad-module-game-dev-studio": {
+      "id": "mock_sandbox_bmad-module-game-dev-studio",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\workspaces\\bmad-module-game-dev-studio",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_bmad-module-creative-intelligence-suite": {
+      "id": "mock_sandbox_bmad-module-creative-intelligence-suite",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\workspaces\\bmad-module-creative-intelligence-suite",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_bmad-method-vscode": {
+      "id": "mock_sandbox_bmad-method-vscode",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\workspaces\\bmad-method-vscode",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_Full-Small-App-Workflow": {
+      "id": "mock_sandbox_Full-Small-App-Workflow",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\workspaces\\Full-Small-App-Workflow",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_bmad-core-tools": {
+      "id": "mock_sandbox_bmad-core-tools",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\workspaces\\bmad-core-tools",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_daytona": {
+      "id": "mock_sandbox_daytona",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\daytona",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_inngest-agentkit-coding-agent": {
+      "id": "mock_sandbox_inngest-agentkit-coding-agent",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\inngest-agentkit-coding-agent",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_homebrew-cli": {
+      "id": "mock_sandbox_homebrew-cli",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\homebrew-cli",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_sandbox-network-whitelist": {
+      "id": "mock_sandbox_sandbox-network-whitelist",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\sandbox-network-whitelist",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_helm-charts": {
+      "id": "mock_sandbox_helm-charts",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\helm-charts",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_ai-enablement-stack": {
+      "id": "mock_sandbox_ai-enablement-stack",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\ai-enablement-stack",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_terraform-modules": {
+      "id": "mock_sandbox_terraform-modules",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\terraform-modules",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_daytona-adk-plugin": {
+      "id": "mock_sandbox_daytona-adk-plugin",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\daytona-adk-plugin",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_legacy-daytona-provider-fly": {
+      "id": "mock_sandbox_legacy-daytona-provider-fly",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\legacy-daytona-provider-fly",
+      "use_lsp": false,
+      "org_name": null
+    },
+    "mock_sandbox_vibekit": {
+      "id": "mock_sandbox_vibekit",
+      "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\vibekit",
+      "use_lsp": false,
+      "org_name": null
+    }
+  },
+  "org_sandboxes": {
+    "CTFd": [
+      "mock_sandbox_CTFd",
+      "mock_sandbox_themes",
+      "mock_sandbox_ctfcli",
+      "mock_sandbox_plugins",
+      "mock_sandbox_CTFd-Docker",
+      "mock_sandbox_snicat",
+      "mock_sandbox_tourist",
+      "mock_sandbox_CTFd.js",
+      "mock_sandbox_core-theme",
+      "mock_sandbox_core-beta"
+    ],
+    "bmad-code-org": [
+      "mock_sandbox_BMAD-METHOD",
+      "mock_sandbox_bmad-method-wds-expansion",
+      "mock_sandbox_bmad-bundles",
+      "mock_sandbox_bmad-method-test-architecture-enterprise",
+      "mock_sandbox_bmad-builder",
+      "mock_sandbox_bmad-module-game-dev-studio",
+      "mock_sandbox_bmad-module-creative-intelligence-suite",
+      "mock_sandbox_bmad-method-vscode",
+      "mock_sandbox_Full-Small-App-Workflow",
+      "mock_sandbox_bmad-core-tools"
+    ],
+    "daytonaio": [
+      "mock_sandbox_daytona",
+      "mock_sandbox_inngest-agentkit-coding-agent",
+      "mock_sandbox_homebrew-cli",
+      "mock_sandbox_sandbox-network-whitelist",
+      "mock_sandbox_helm-charts",
+      "mock_sandbox_ai-enablement-stack",
+      "mock_sandbox_terraform-modules",
+      "mock_sandbox_daytona-adk-plugin",
+      "mock_sandbox_legacy-daytona-provider-fly",
+      "mock_sandbox_vibekit"
+    ]
+  },
+  "indexing_status": {
+    "mock_sandbox_demo-repository": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 0,
+      "symbol_count": 0,
+      "import_count": 0,
+      "duration_ms": 0.6859302520751953
+    },
+    "mock_sandbox_Hybrid_RAG": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 2127,
+      "symbol_count": 22040,
+      "import_count": 11857,
+      "duration_ms": 1309211.318731308
+    },
+    "mock_sandbox_CTFd": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 499,
+      "symbol_count": 61658,
+      "import_count": 2138,
+      "duration_ms": 627783.8199138641
+    },
+    "mock_sandbox_themes": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 0,
+      "symbol_count": 0,
+      "import_count": 0,
+      "duration_ms": 8.224010467529297
+    },
+    "mock_sandbox_ctfcli": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 53,
+      "symbol_count": 437,
+      "import_count": 245,
+      "duration_ms": 15363.71898651123
+    },
+    "mock_sandbox_plugins": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 0,
+      "symbol_count": 0,
+      "import_count": 0,
+      "duration_ms": 11.54184341430664
+    },
+    "mock_sandbox_CTFd-Docker": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 3,
+      "symbol_count": 20,
+      "import_count": 13,
+      "duration_ms": 8187.125444412231
+    },
+    "mock_sandbox_snicat": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 1,
+      "symbol_count": 0,
+      "import_count": 3,
+      "duration_ms": 8.002281188964844
+    },
+    "mock_sandbox_tourist": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 47,
+      "symbol_count": 561,
+      "import_count": 170,
+      "duration_ms": 8295.556545257568
+    },
+    "mock_sandbox_CTFd.js": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 16,
+      "symbol_count": 193,
+      "import_count": 33,
+      "duration_ms": 8354.201316833496
+    },
+    "mock_sandbox_core-theme": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 56,
+      "symbol_count": 12289,
+      "import_count": 133,
+      "duration_ms": 77128.21984291077
+    },
+    "mock_sandbox_core-beta": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 56,
+      "symbol_count": 12280,
+      "import_count": 133,
+      "duration_ms": 78199.82576370239
+    },
+    "mock_sandbox_BMAD-METHOD": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 78,
+      "symbol_count": 3950,
+      "import_count": 15,
+      "duration_ms": 19413.115739822388
+    },
+    "mock_sandbox_bmad-method-wds-expansion": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 8,
+      "symbol_count": 189,
+      "import_count": 5,
+      "duration_ms": 4538.520574569702
+    },
+    "mock_sandbox_bmad-bundles": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 0,
+      "symbol_count": 0,
+      "import_count": 0,
+      "duration_ms": 3.381013870239258
+    },
+    "mock_sandbox_bmad-method-test-architecture-enterprise": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 20,
+      "symbol_count": 508,
+      "import_count": 15,
+      "duration_ms": 5014.973163604736
+    },
+    "mock_sandbox_bmad-builder": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 0,
+      "symbol_count": 0,
+      "import_count": 0,
+      "duration_ms": 10.605812072753906
+    },
+    "mock_sandbox_bmad-module-game-dev-studio": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 9,
+      "symbol_count": 151,
+      "import_count": 5,
+      "duration_ms": 4382.556915283203
+    },
+    "mock_sandbox_bmad-module-creative-intelligence-suite": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 7,
+      "symbol_count": 144,
+      "import_count": 5,
+      "duration_ms": 4363.9538288116455
+    },
+    "mock_sandbox_bmad-method-vscode": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 0,
+      "symbol_count": 0,
+      "import_count": 0,
+      "duration_ms": 2.9392242431640625
+    },
+    "mock_sandbox_Full-Small-App-Workflow": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 90,
+      "symbol_count": 4461,
+      "import_count": 13,
+      "duration_ms": 21567.46792793274
+    },
+    "mock_sandbox_bmad-core-tools": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 0,
+      "symbol_count": 0,
+      "import_count": 0,
+      "duration_ms": 2.008676528930664
+    },
+    "mock_sandbox_daytona": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 1854,
+      "symbol_count": 18727,
+      "import_count": 10786,
+      "duration_ms": 915082.257270813
+    },
+    "mock_sandbox_inngest-agentkit-coding-agent": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 2,
+      "symbol_count": 58,
+      "import_count": 10,
+      "duration_ms": 1834.6550464630127
+    },
+    "mock_sandbox_homebrew-cli": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 0,
+      "symbol_count": 0,
+      "import_count": 0,
+      "duration_ms": 1.0843276977539062
+    },
+    "mock_sandbox_sandbox-network-whitelist": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 0,
+      "symbol_count": 0,
+      "import_count": 0,
+      "duration_ms": 2.084016799926758
+    },
+    "mock_sandbox_helm-charts": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 0,
+      "symbol_count": 0,
+      "import_count": 0,
+      "duration_ms": 2.6721954345703125
+    },
+    "mock_sandbox_ai-enablement-stack": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 6,
+      "symbol_count": 81,
+      "import_count": 0,
+      "duration_ms": 1826.27272605896
+    },
+    "mock_sandbox_terraform-modules": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 0,
+      "symbol_count": 0,
+      "import_count": 0,
+      "duration_ms": 1.9998550415039062
+    },
+    "mock_sandbox_daytona-adk-plugin": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 9,
+      "symbol_count": 65,
+      "import_count": 42,
+      "duration_ms": 1835.2105617523193
+    },
+    "mock_sandbox_legacy-daytona-provider-fly": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 0,
+      "symbol_count": 0,
+      "import_count": 0,
+      "duration_ms": 2.9973983764648438
+    },
+    "mock_sandbox_vibekit": {
+      "status": "completed",
+      "progress": 100,
+      "file_count": 256,
+      "symbol_count": 3109,
+      "import_count": 1019,
+      "duration_ms": 27264.594078063965
+    }
+  }
+}

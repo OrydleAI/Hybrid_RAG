@@ -1,0 +1,12 @@
+{
+  "sandbox_id": "mock_sandbox_sample_python",
+  "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\tests\\test_repos\\sample_python",
+  "total_files": 1,
+  "total_symbols": 16,
+  "total_chunks": 16,
+  "embedding_model": "voyage-code-2",
+  "last_indexed": "2026-01-31T02:58:28.419064",
+  "file_states": {
+    "main.py": "60bd6896241d477fd6b6fc293a065cedb3485de37fd7df28c92b655733a384ea"
+  }
+}

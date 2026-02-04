@@ -1,0 +1,12 @@
+{
+  "sandbox_id": "mock_sandbox_snicat",
+  "workspace_path": "C:\\Users\\ishaa\\OneDrive\\Desktop\\RAG_Orydle\\Hybrid_RAG\\workspaces\\snicat",
+  "total_files": 1,
+  "total_symbols": 0,
+  "total_chunks": 0,
+  "embedding_model": "voyage-code-2",
+  "last_indexed": "2026-02-01T18:37:41.110720",
+  "file_states": {
+    "python\\snicat.py": "acc24157d1f54df89108080054f49c8ffb72c7198e6202e3cc45d4f695c7f35e"
+  }
+}

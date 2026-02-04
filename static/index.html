@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hybrid RAG System</title>
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0d1117;
+            color: #c9d1d9;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #161b22 0%, #1a2332 100%);
+            border-bottom: 1px solid #30363d;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            font-size: 20px;
+            color: #58a6ff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-left p {
+            font-size: 13px;
+            color: #8b949e;
+            margin-top: 4px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #21262d;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-dot.active { background: #238636; }
+        .status-dot.inactive { background: #484f58; }
+        .status-dot.warning { background: #d29922; }
+
+        /* Layout */
+        .layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1000px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Panels */
+        .panel {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .panel h2 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #c9d1d9;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-collapsible h2 {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .panel-collapsible h2::after {
+            content: "▼";
+            font-size: 10px;
+            margin-left: auto;
+            transition: transform 0.2s;
+        }
+
+        .panel-collapsible.collapsed h2::after {
+            transform: rotate(-90deg);
+        }
+
+        .panel-collapsible.collapsed .panel-content {
+            display: none;
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #58a6ff;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #8b949e;
+            margin-top: 4px;
+        }
+
+        /* Forms */
+        input,
+        textarea,
+        select,
+        button {
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 8px 12px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #c9d1d9;
+            margin-bottom: 8px;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #58a6ff;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #238636;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2ea043;
+        }
+
+        .btn-primary:disabled {
+            background: #21262d;
+            color: #484f58;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #21262d;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+        }
+
+        .btn-secondary:hover {
+            background: #30363d;
+        }
+
+        .btn-danger {
+            background: #da3633;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        .btn-icon {
+            background: transparent;
+            padding: 4px 8px;
+            color: #8b949e;
+        }
+
+        .btn-icon:hover {
+            color: #c9d1d9;
+            background: #21262d;
+        }
+
+        /* Repo List */
+        .repo-item {
+            padding: 12px;
+            background: #0d1117;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .repo-item:hover {
+            border-color: #30363d;
+        }
+
+        .repo-item.active {
+            border-color: #58a6ff;
+            background: #161b22;
+        }
+
+        .repo-item h3 {
+            font-size: 14px;
+            color: #58a6ff;
+            margin-bottom: 4px;
+        }
+
+        .repo-item p {
+            font-size: 12px;
+            color: #8b949e;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .repo-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .status-created { background: #21262d; color: #8b949e; }
+        .status-indexing { background: #0d419d; color: #58a6ff; }
+        .status-completed { background: #238636; color: white; }
+        .status-error { background: #da3633; color: white; }
+
+        /* Workspace Quick Import */
+        .workspace-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px;
+            background: #0d1117;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+
+        .workspace-item:hover {
+            background: #21262d;
+        }
+
+        .workspace-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #c9d1d9;
+        }
+
+        /* LLM Status Panel */
+        .llm-provider {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 0;
+            font-size: 13px;
+        }
+
+        .llm-icon {
+            font-size: 16px;
+        }
+
+        /* Search */
+        .search-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .search-box input {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .search-options {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .search-options select {
+            width: auto;
+            margin-bottom: 0;
+        }
+
+        .search-options label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #8b949e;
+        }
+
+        .search-options input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        /* Q&A Chat */
+        .qa-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 280px);
+            min-height: 500px;
+        }
+
+        .qa-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background: #0d1117;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+        .qa-message {
+            margin-bottom: 16px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .qa-message.user {
+            text-align: right;
+        }
+
+        .qa-message.user .message-content {
+            background: #238636;
+            color: white;
+            display: inline-block;
+            text-align: left;
+            max-width: 80%;
+        }
+
+        .qa-message.assistant .message-content {
+            background: #21262d;
+            max-width: 95%;
+        }
+
+        .message-content {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .message-content pre {
+            background: #0d1117;
+            padding: 12px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 8px 0;
+        }
+
+        .message-content code {
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 13px;
+        }
+
+        .message-content p {
+            margin: 8px 0;
+        }
+
+        .message-content ul, .message-content ol {
+            margin: 8px 0;
+            padding-left: 24px;
+        }
+
+        .message-meta {
+            font-size: 11px;
+            color: #8b949e;
+            margin-top: 4px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .message-sources {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #30363d;
+        }
+
+        .message-sources h4 {
+            font-size: 12px;
+            color: #8b949e;
+            margin-bottom: 8px;
+        }
+
+        .source-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: #161b22;
+            border-radius: 4px;
+            margin: 2px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .source-item:hover {
+            background: #30363d;
+        }
+
+        .source-item.web {
+            border-left: 2px solid #58a6ff;
+        }
+
+        .qa-input-area {
+            display: flex;
+            gap: 8px;
+        }
+
+        .qa-input-area textarea {
+            flex: 1;
+            margin-bottom: 0;
+            min-height: 60px;
+            max-height: 150px;
+        }
+
+        .qa-input-area .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* Thinking indicator */
+        .thinking {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: #21262d;
+            border-radius: 12px;
+            font-size: 14px;
+            color: #8b949e;
+        }
+
+        .thinking-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .thinking-dots span {
+            width: 6px;
+            height: 6px;
+            background: #58a6ff;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .thinking-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .thinking-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* Results */
+        .result-item {
+            padding: 12px;
+            background: #0d1117;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 3px solid #30363d;
+            transition: all 0.2s;
+        }
+
+        .result-item:hover {
+            border-left-color: #58a6ff;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+        }
+
+        .result-title {
+            font-size: 14px;
+            color: #58a6ff;
+            font-weight: 500;
+        }
+
+        .result-score {
+            font-size: 12px;
+            color: #238636;
+        }
+
+        .result-meta {
+            font-size: 12px;
+            color: #8b949e;
+            margin-top: 4px;
+        }
+
+        .result-content {
+            font-size: 13px;
+            color: #c9d1d9;
+            margin-top: 8px;
+            padding: 8px;
+            background: #161b22;
+            border-radius: 4px;
+            font-family: 'Fira Code', monospace;
+            white-space: pre-wrap;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .result-tags {
+            margin-top: 8px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            margin: 2px;
+            background: #21262d;
+            border-radius: 12px;
+            font-size: 11px;
+            color: #8b949e;
+        }
+
+        /* Graph */
+        #graph-container {
+            width: 100%;
+            height: 400px;
+            background: #0d1117;
+            border-radius: 6px;
+            position: relative;
+        }
+
+        .graph-controls {
+            margin-bottom: 12px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #30363d;
+            margin-bottom: 16px;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            cursor: pointer;
+            color: #8b949e;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+        }
+
+        .tab:hover {
+            color: #c9d1d9;
+        }
+
+        .tab.active {
+            color: #58a6ff;
+            border-bottom-color: #f78166;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #8b949e;
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #30363d;
+            border-top-color: #58a6ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Messages */
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .message-info {
+            background: #0d419d;
+            color: #58a6ff;
+        }
+
+        .message-success {
+            background: #238636;
+            color: white;
+        }
+
+        .message-error {
+            background: #da3633;
+            color: white;
+        }
+
+        /* Code viewer */
+        .code-viewer {
+            background: #0d1117;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .code-header {
+            padding: 8px 12px;
+            background: #21262d;
+            font-size: 13px;
+            color: #8b949e;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .code-content {
+            padding: 12px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .line-number {
+            color: #484f58;
+            user-select: none;
+            margin-right: 16px;
+        }
+
+        .highlight-line {
+            background: #2d333b;
+        }
+
+        /* Graph View Extras */
+        #graph-container {
+            width: 100%;
+            height: 600px;
+            background: #0d1117;
+            border-radius: 6px;
+            position: relative;
+            border: 1px solid #30363d;
+        }
+
+        .graph-legend {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(22, 27, 34, 0.8);
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #30363d;
+            font-size: 11px;
+            z-index: 10;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        /* File Tree */
+        .file-tree {
+            font-size: 13px;
+            color: #c9d1d9;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 4px 0;
+        }
+
+        .file-item {
+            padding: 4px 8px;
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-item:hover {
+            background: #21262d;
+        }
+
+        .file-item.active {
+            background: #161b22;
+            color: #58a6ff;
+            font-weight: 500;
+        }
+
+        .file-icon {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .dir-item {
+            font-weight: 600;
+            color: #8b949e;
+            cursor: default;
+            padding-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-left">
+            <h1>🧠 Hybrid RAG System</h1>
+            <p>Multi-repo code intelligence with Tree-sitter, LSP, Graph RAG & LLM</p>
+        </div>
+        <div class="header-right">
+            <div class="status-badge" id="llm-status-badge">
+                <span class="status-dot inactive" id="llm-status-dot"></span>
+                <span id="llm-status-text">Checking LLM...</span>
+            </div>
+            <div class="status-badge" id="web-status-badge">
+                <span class="status-dot inactive" id="web-status-dot"></span>
+                <span id="web-status-text">Web Search</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="layout">
+            <!-- Sidebar -->
+            <aside>
+                <!-- LLM Status Panel -->
+                <div class="panel panel-collapsible" id="llm-panel">
+                    <h2 onclick="togglePanel('llm-panel')">🤖 AI Providers</h2>
+                    <div class="panel-content" id="llm-providers">
+                        <div class="loading"><div class="spinner"></div></div>
+                    </div>
+                </div>
+
+                <!-- Quick Import Workspaces -->
+                <div class="panel panel-collapsible" id="workspaces-panel">
+                    <h2 onclick="togglePanel('workspaces-panel')">📁 Quick Import</h2>
+                    <div class="panel-content" id="workspaces-list">
+                        <p style="color: #8b949e; font-size: 12px;">Loading workspaces...</p>
+                    </div>
+                </div>
+
+                <!-- Import Panel -->
+                <div class="panel panel-collapsible" id="import-panel">
+                    <h2 onclick="togglePanel('import-panel')">➕ Import Repository</h2>
+                    <div class="panel-content">
+                        <input type="text" id="github-url" placeholder="GitHub repo URL (e.g., https://github.com/user/repo)">
+                        <div style="text-align: center; color: #8b949e; font-size: 12px; margin: 8px 0;">or</div>
+                        <input type="text" id="local-path" placeholder="Local path (e.g., C:\projects\myrepo)">
+                        <button class="btn-primary" style="width: 100%" onclick="importRepo()">Import Repository</button>
+                        
+                        <div style="border-top: 1px solid #30363d; margin-top: 12px; padding-top: 12px;">
+                            <p style="color: #8b949e; font-size: 11px; margin-bottom: 8px;">📦 Import entire organization:</p>
+                            <input type="text" id="org-url" placeholder="GitHub org URL (e.g., https://github.com/orgs/OrgName)">
+                            <div style="display: flex; gap: 8px; margin-top: 8px;">
+                                <input type="number" id="org-max-repos" value="10" min="1" max="50" style="width: 60px;" title="Max repos">
+                                <button class="btn-secondary" style="flex: 1;" onclick="importOrg()">Import Organization</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Repositories Panel -->
+                <div class="panel">
+                    <h2>📚 Repositories</h2>
+                    <div id="repo-list">
+                        <p style="color: #8b949e; font-size: 13px;">No repositories imported yet.</p>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="panel" id="stats-panel" style="display: none;">
+                    <h2>📊 Index Stats</h2>
+                    <div id="index-stats"></div>
+                </div>
+
+                <!-- File Tree Panel -->
+                <div class="panel" id="file-tree-panel" style="display: none;">
+                    <h2>🗂️ File Explorer</h2>
+                    <div id="file-tree" class="file-tree"></div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main>
+                <!-- Tabs -->
+                <div class="tabs">
+                    <div class="tab active" data-tab="qa">💬 Ask AI</div>
+                    <div class="tab" data-tab="search">🔍 Search</div>
+                    <div class="tab" data-tab="graph">🕸️ Graph Explorer</div>
+                    <div class="tab" data-tab="org">🏢 Organizations</div>
+                    <div class="tab" data-tab="code">📄 Code Viewer</div>
+                </div>
+
+                <!-- Q&A Tab (NEW) -->
+                <div class="tab-content active" id="qa-tab">
+                    <div class="panel" style="height: calc(100vh - 200px); display: flex; flex-direction: column;">
+                        <h2>💬 Ask Questions About Your Code</h2>
+                        <div class="qa-container">
+                            <div class="qa-messages" id="qa-messages">
+                                <div class="qa-message assistant">
+                                    <div class="message-content">
+                                        <p>👋 Hello! I'm your AI coding assistant powered by the Hybrid RAG system.</p>
+                                        <p>I can help you understand and explore your codebase. Try asking:</p>
+                                        <ul>
+                                            <li>How does the authentication system work?</li>
+                                            <li>What functions call the database?</li>
+                                            <li>Explain the main entry point of the application</li>
+                                            <li>Find all error handling patterns</li>
+                                        </ul>
+                                        <p><strong>Tip:</strong> Import and index a repository first for the best results!</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="search-options" style="margin-bottom: 8px;">
+                                <select id="qa-repo" style="width: 200px;">
+                                    <option value="">All Repositories</option>
+                                </select>
+                                <label>
+                                    <input type="checkbox" id="qa-web-search">
+                                    🌐 Include web search
+                                </label>
+                                <select id="qa-model" style="width: 150px;">
+                                    <option value="">Auto (best available)</option>
+                                    <option value="claude">Claude</option>
+                                    <option value="gpt-4o">GPT-4o</option>
+                                    <option value="gemini">Gemini</option>
+                                </select>
+                            </div>
+                            <div class="qa-input-area">
+                                <textarea id="qa-input" placeholder="Ask a question about your code..." 
+                                    onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();askQuestion();}"></textarea>
+                                <div class="btn-group">
+                                    <button class="btn-primary" onclick="askQuestion()" id="qa-submit">
+                                        Send
+                                    </button>
+                                    <button class="btn-secondary btn-sm" onclick="clearChat()">
+                                        Clear
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Tab -->
+                <div class="tab-content" id="search-tab">
+                    <div class="panel">
+                        <h2>🔍 Code Search</h2>
+                        <div class="search-box">
+                            <input type="text" id="search-query"
+                                placeholder="Search for code, functions, or concepts...">
+                            <button class="btn-primary" onclick="doSearch()">Search</button>
+                        </div>
+                        <div class="search-options">
+                            <select id="search-strategy">
+                                <option value="hybrid">Hybrid (Vector + Graph)</option>
+                                <option value="vector">Vector Only</option>
+                                <option value="graph">Graph Only</option>
+                                <option value="keyword">Keyword</option>
+                            </select>
+                            <select id="search-repo">
+                                <option value="">All Repositories</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h2>Results</h2>
+                        <div id="search-results">
+                            <p style="color: #8b949e; font-size: 13px;">Enter a search query to find relevant code.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Graph Tab -->
+                <div class="tab-content" id="graph-tab">
+                    <div class="panel">
+                        <h2>Graph Explorer</h2>
+                        <div class="graph-controls">
+                            <input type="text" id="graph-query" placeholder="Search nodes..."
+                                style="width: 200px; margin-bottom: 0;">
+                            <button class="btn-secondary" onclick="queryGraph()">Search</button>
+                            <select id="graph-node-type" style="width: auto; margin-bottom: 0;">
+                                <option value="">All Types</option>
+                                <option value="repository">Repository</option>
+                                <option value="file">File</option>
+                                <option value="class">Class</option>
+                                <option value="function">Function</option>
+                                <option value="method">Method</option>
+                                <option value="module">Module</option>
+                            </select>
+                            <button class="btn-primary" onclick="loadGraphVisualization()">🕸️ Visualize Graph</button>
+                        </div>
+                        <div id="graph-container">
+                            <div id="graph-placeholder" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; color: #8b949e;">
+                                <span style="font-size: 48px; margin-bottom: 16px;">🕸️</span>
+                                <p style="font-size: 16px; margin-bottom: 8px;">Select a repository from the sidebar</p>
+                                <p style="font-size: 13px;">Then click "Visualize Graph" to see the knowledge graph</p>
+                            </div>
+                            <div class="graph-legend" style="display: none;">
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background: #f78166;"></div> Repository
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background: #58a6ff;"></div> File
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background: #238636;"></div> Class/Interface
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background: #d29922;"></div> Function/Method
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h2>Node Details</h2>
+                        <div id="node-details">
+                            <p style="color: #8b949e; font-size: 13px;">Click a node to view details.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Organizations Tab -->
+                <div class="tab-content" id="org-tab">
+                    <div class="panel" style="height: calc(100vh - 200px); display: flex; flex-direction: column;">
+                        <h2>🏢 Organization Graph Explorer</h2>
+                        
+                        <!-- Org Selector -->
+                        <div style="display: flex; gap: 8px; margin-bottom: 16px; align-items: center;">
+                            <select id="org-selector" style="width: 250px; margin-bottom: 0;" onchange="loadOrgData()">
+                                <option value="">Select Organization</option>
+                            </select>
+                            <button class="btn-secondary" onclick="refreshOrgs()">🔄 Refresh</button>
+                            <button class="btn-primary" onclick="indexOrg()" id="index-org-btn" disabled>📊 Index Organization</button>
+                        </div>
+                        
+                        <!-- Org Stats -->
+                        <div id="org-stats" style="display: none; margin-bottom: 16px;">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;">
+                                <div class="stat-card">
+                                    <div class="stat-value" id="org-repo-count">0</div>
+                                    <div class="stat-label">Repositories</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value" id="org-node-count">0</div>
+                                    <div class="stat-label">Total Nodes</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value" id="org-edge-count">0</div>
+                                    <div class="stat-label">Total Edges</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value" id="org-cross-repo-count">0</div>
+                                    <div class="stat-label">Cross-Repo Links</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Org Graph Visualization -->
+                        <div style="display: flex; gap: 16px; flex: 1;">
+                            <div style="flex: 2;">
+                                <div class="panel" style="height: 100%; display: flex; flex-direction: column;">
+                                    <h3 style="margin-bottom: 8px;">📊 Organization Graph</h3>
+                                    <div id="org-graph-container" style="flex: 1; background: #0d1117; border-radius: 4px; min-height: 400px;">
+                                        <p style="color: #8b949e; padding: 20px; text-align: center;">
+                                            Select an organization and index it to visualize cross-repository relationships.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="flex: 1;">
+                                <!-- Shared Dependencies -->
+                                <div class="panel" style="margin-bottom: 16px; max-height: 40%;">
+                                    <h3>📦 Shared Dependencies</h3>
+                                    <div id="org-dependencies" style="max-height: 200px; overflow-y: auto;">
+                                        <p style="color: #8b949e; font-size: 13px;">No data yet.</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Cross-Repo Relationships -->
+                                <div class="panel" style="max-height: 40%;">
+                                    <h3>🔗 Cross-Repo Relationships</h3>
+                                    <div id="org-relationships" style="max-height: 200px; overflow-y: auto;">
+                                        <p style="color: #8b949e; font-size: 13px;">No data yet.</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Org Ask -->
+                                <div class="panel" style="margin-top: 16px;">
+                                    <h3>💬 Ask About Organization</h3>
+                                    <div style="display: flex; gap: 8px;">
+                                        <input type="text" id="org-question" placeholder="Ask a question about this organization's code..." style="flex: 1; margin-bottom: 0;">
+                                        <button class="btn-primary" onclick="askOrgQuestion()">Ask</button>
+                                    </div>
+                                    <div id="org-answer" style="margin-top: 12px; padding: 12px; background: #0d1117; border-radius: 4px; display: none;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Code Tab -->
+                <div class="tab-content" id="code-tab">
+                    <div class="panel">
+                        <h2>Code Viewer</h2>
+                        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                            <select id="code-repo" style="width: 200px; margin-bottom: 0;">
+                                <option value="">Select Repository</option>
+                            </select>
+                            <input type="text" id="code-path" placeholder="File path (e.g., src/main.py)"
+                                style="flex: 1; margin-bottom: 0;">
+                            <button class="btn-secondary" onclick="loadFile()">Load</button>
+                        </div>
+                        <div class="code-viewer">
+                            <div class="code-header">
+                                <span id="code-filename">No file loaded</span>
+                                <span id="code-lines">0 lines</span>
+                            </div>
+                            <div class="code-content" id="code-content">
+                                <p style="color: #8b949e;">Select a file to view its contents.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // ============ State ============
+        let repos = [];
+        let selectedRepo = null;
+        let llmStatus = null;
+        let chatHistory = [];
+
+        // ============ API Calls ============
+        async function api(method, path, body = null) {
+            const opts = {
+                method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+            if (body) opts.body = JSON.stringify(body);
+
+            const res = await fetch(`/api${path}`, opts);
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({ detail: 'Unknown error' }));
+                throw new Error(err.detail || 'Request failed');
+            }
+            return res.json();
+        }
+
+        // ============ LLM Status ============
+        async function loadLLMStatus() {
+            try {
+                llmStatus = await api('GET', '/llm/status');
+                renderLLMStatus();
+                updateHeaderStatus();
+            } catch (e) {
+                console.error('Failed to load LLM status:', e);
+            }
+        }
+
+        function renderLLMStatus() {
+            const container = document.getElementById('llm-providers');
+            if (!llmStatus) {
+                container.innerHTML = '<p style="color: #8b949e;">Failed to load status</p>';
+                return;
+            }
+
+            container.innerHTML = llmStatus.providers.map(p => `
+                <div class="llm-provider">
+                    <span class="llm-icon">${p.status === 'configured' ? '✅' : '⬜'}</span>
+                    <span style="color: ${p.status === 'configured' ? '#c9d1d9' : '#8b949e'}">${p.name}</span>
+                    ${p.status === 'configured' ? '<span style="color: #238636; font-size: 11px; margin-left: auto;">Ready</span>' : ''}
+                </div>
+            `).join('') + `
+                <div class="llm-provider" style="border-top: 1px solid #30363d; padding-top: 8px; margin-top: 8px;">
+                    <span class="llm-icon">${llmStatus.web_search_available ? '✅' : '⬜'}</span>
+                    <span style="color: ${llmStatus.web_search_available ? '#c9d1d9' : '#8b949e'}">Web Search (Tavily)</span>
+                </div>
+            `;
+        }
+
+        function updateHeaderStatus() {
+            const llmDot = document.getElementById('llm-status-dot');
+            const llmText = document.getElementById('llm-status-text');
+            const webDot = document.getElementById('web-status-dot');
+            const webText = document.getElementById('web-status-text');
+
+            if (llmStatus?.llm_available) {
+                llmDot.className = 'status-dot active';
+                const activeProvider = llmStatus.providers.find(p => p.status === 'configured');
+                llmText.textContent = activeProvider ? activeProvider.name : 'LLM Ready';
+            } else {
+                llmDot.className = 'status-dot warning';
+                llmText.textContent = 'No LLM';
+            }
+
+            if (llmStatus?.web_search_available) {
+                webDot.className = 'status-dot active';
+                webText.textContent = 'Web Search';
+            } else {
+                webDot.className = 'status-dot inactive';
+                webText.textContent = 'Web Search';
+            }
+        }
+
+        // ============ Workspaces ============
+        async function loadWorkspaces() {
+            const container = document.getElementById('workspaces-list');
+            
+            try {
+                const data = await api('GET', '/workspaces');
+                const workspaces = data.workspaces || [];
+                
+                if (workspaces.length === 0) {
+                    container.innerHTML = '<p style="color: #8b949e; font-size: 12px;">No workspaces found in ./workspaces</p>';
+                    return;
+                }
+
+                container.innerHTML = workspaces.map(ws => `
+                    <div class="workspace-item">
+                        <span class="workspace-name">
+                            📁 ${ws.name}
+                            <span style="color: #8b949e; font-size: 11px;">(${ws.file_count} files)</span>
+                        </span>
+                        <button class="btn-sm btn-secondary" onclick="quickImport('${escapeHtml(ws.path)}', '${escapeHtml(ws.name)}')">Import</button>
+                    </div>
+                `).join('');
+            } catch (e) {
+                container.innerHTML = '<p style="color: #8b949e; font-size: 12px;">Failed to load workspaces</p>';
+            }
+        }
+
+        async function quickImport(path, name) {
+            try {
+                showMessage(`Importing ${name}...`, 'info');
+                const result = await api('POST', '/repos/import', { local_path: path, name: name });
+                showMessage(`Repository imported: ${result.repo_id}`, 'success');
+                await loadRepos();
+                await startIndexing(result.repo_id);
+            } catch (e) {
+                showMessage(`Import failed: ${e.message}`, 'error');
+            }
+        }
+
+        // ============ Q&A Chat ============
+        async function askQuestion() {
+            const input = document.getElementById('qa-input');
+            const question = input.value.trim();
+            if (!question) return;
+
+            const repoId = document.getElementById('qa-repo').value || null;
+            const includeWeb = document.getElementById('qa-web-search').checked;
+            const model = document.getElementById('qa-model').value || null;
+
+            // Add user message
+            addChatMessage('user', question);
+            input.value = '';
+            input.style.height = 'auto';
+
+            // Show thinking indicator
+            const messagesDiv = document.getElementById('qa-messages');
+            const thinkingEl = document.createElement('div');
+            thinkingEl.className = 'qa-message assistant';
+            thinkingEl.id = 'thinking';
+            thinkingEl.innerHTML = `
+                <div class="thinking">
+                    <div class="thinking-dots"><span></span><span></span><span></span></div>
+                    <span>Thinking...</span>
+                </div>
+            `;
+            messagesDiv.appendChild(thinkingEl);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+            // Disable submit
+            document.getElementById('qa-submit').disabled = true;
+
+            try {
+                const response = await api('POST', '/ask', {
+                    question: question,
+                    repo_id: repoId,
+                    include_web_search: includeWeb,
+                    model_preference: model,
+                    max_retrievals: 8
+                });
+
+                // Remove thinking indicator
+                document.getElementById('thinking')?.remove();
+
+                // Add assistant message
+                addChatMessage('assistant', response.answer, {
+                    provider: response.llm_provider,
+                    model: response.model,
+                    latency: response.latency_ms,
+                    tokens: response.prompt_tokens + response.completion_tokens,
+                    cached: response.cached,
+                    sources: response.used_retrievals,
+                    webResults: response.web_results
+                });
+
+            } catch (e) {
+                document.getElementById('thinking')?.remove();
+                addChatMessage('assistant', `❌ Error: ${e.message}\n\nMake sure you have:\n1. Imported and indexed a repository\n2. Configured an LLM API key (GOOGLE_API_KEY, etc.)`, {
+                    error: true
+                });
+            }
+
+            document.getElementById('qa-submit').disabled = false;
+        }
+
+        function addChatMessage(role, content, meta = {}) {
+            const messagesDiv = document.getElementById('qa-messages');
+            const messageEl = document.createElement('div');
+            messageEl.className = `qa-message ${role}`;
+
+            let metaHtml = '';
+            let sourcesHtml = '';
+
+            if (role === 'assistant' && !meta.error) {
+                metaHtml = `
+                    <div class="message-meta">
+                        ${meta.provider ? `<span>🤖 ${meta.provider} / ${meta.model}</span>` : ''}
+                        ${meta.latency ? `<span>⏱️ ${(meta.latency / 1000).toFixed(2)}s</span>` : ''}
+                        ${meta.tokens ? `<span>📊 ${meta.tokens} tokens</span>` : ''}
+                        ${meta.cached ? `<span>📦 Cached</span>` : ''}
+                    </div>
+                `;
+
+                if (meta.sources?.length || meta.webResults?.length) {
+                    sourcesHtml = `<div class="message-sources"><h4>📚 Sources:</h4>`;
+                    
+                    if (meta.sources?.length) {
+                        sourcesHtml += meta.sources.slice(0, 5).map(s => `
+                            <span class="source-item" onclick="viewSource('${escapeHtml(s.file || '')}', ${s.line || 0})" title="${escapeHtml(s.file || s.id || '')}">
+                                📄 ${(s.file || s.id || '').split('/').pop()}${s.line ? ':' + s.line : ''}
+                            </span>
+                        `).join('');
+                    }
+                    
+                    if (meta.webResults?.length && !meta.webResults[0]?.error) {
+                        sourcesHtml += meta.webResults.map(w => `
+                            <a href="${w.url}" target="_blank" class="source-item web" title="${escapeHtml(w.title || '')}">
+                                🌐 ${(w.title || w.url || '').substring(0, 30)}...
+                            </a>
+                        `).join('');
+                    }
+                    
+                    sourcesHtml += '</div>';
+                }
+            }
+
+            // Render markdown for assistant messages
+            const renderedContent = role === 'assistant' ? renderMarkdown(content) : escapeHtml(content);
+
+            messageEl.innerHTML = `
+                <div class="message-content">${renderedContent}</div>
+                ${metaHtml}
+                ${sourcesHtml}
+            `;
+
+            messagesDiv.appendChild(messageEl);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+            // Store in history
+            chatHistory.push({ role, content, meta });
+        }
+
+        function renderMarkdown(text) {
+            // Use marked.js for markdown rendering
+            if (typeof marked !== 'undefined') {
+                marked.setOptions({
+                    highlight: function(code, lang) {
+                        if (typeof hljs !== 'undefined' && lang && hljs.getLanguage(lang)) {
+                            return hljs.highlight(code, { language: lang }).value;
+                        }
+                        return code;
+                    },
+                    breaks: true
+                });
+                return marked.parse(text);
+            }
+            return escapeHtml(text).replace(/\n/g, '<br>');
+        }
+
+        function viewSource(file, line) {
+            if (file && selectedRepo) {
+                document.getElementById('code-repo').value = selectedRepo;
+                document.getElementById('code-path').value = file;
+                switchTab('code');
+                loadFile(line);
+            }
+        }
+
+        function clearChat() {
+            chatHistory = [];
+            document.getElementById('qa-messages').innerHTML = `
+                <div class="qa-message assistant">
+                    <div class="message-content">
+                        <p>Chat cleared. Ask me anything about your code!</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============ Panel Toggle ============
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('collapsed');
+        }
+
+        // ============ Repository Management ============
+        async function importRepo() {
+            const githubUrl = document.getElementById('github-url').value.trim();
+            const localPath = document.getElementById('local-path').value.trim();
+
+            if (!githubUrl && !localPath) {
+                alert('Please provide a GitHub URL or local path');
+                return;
+            }
+
+            try {
+                showMessage('Importing repository...', 'info');
+                const result = await api('POST', '/repos/import', {
+                    github_url: githubUrl || null,
+                    local_path: localPath || null
+                });
+
+                showMessage(`Repository imported: ${result.repo_id}`, 'success');
+                document.getElementById('github-url').value = '';
+                document.getElementById('local-path').value = '';
+
+                await loadRepos();
+
+                // Auto-start indexing
+                await startIndexing(result.repo_id);
+            } catch (e) {
+                showMessage(`Import failed: ${e.message}`, 'error');
+            }
+        }
+
+        async function importOrg() {
+            const orgUrl = document.getElementById('org-url').value.trim();
+            const maxRepos = parseInt(document.getElementById('org-max-repos').value) || 10;
+
+            if (!orgUrl) {
+                alert('Please provide a GitHub organization URL');
+                return;
+            }
+
+            try {
+                showMessage(`Importing organization (up to ${maxRepos} repos)...`, 'info');
+                const result = await api('POST', '/org/import', {
+                    org_url: orgUrl,
+                    max_repos: maxRepos
+                });
+
+                showMessage(`Imported ${result.repos_imported.length} repos from ${result.org_name}`, 'success');
+                document.getElementById('org-url').value = '';
+
+                await loadRepos();
+
+                // Show import summary
+                if (result.repos_imported.length > 0) {
+                    const repoNames = result.repos_imported.map(r => r.name).join(', ');
+                    console.log(`Imported: ${repoNames}`);
+                    
+                    // Auto-index all imported repos
+                    showMessage(`Starting indexing for ${result.repos_imported.length} repos...`, 'info');
+                    for (const repo of result.repos_imported) {
+                        try {
+                            await api('POST', `/repos/${repo.repo_id}/index`);
+                        } catch (e) {
+                            console.error(`Failed to start indexing ${repo.name}:`, e);
+                        }
+                    }
+                }
+
+                if (result.errors.length > 0) {
+                    console.error('Import errors:', result.errors);
+                }
+            } catch (e) {
+                showMessage(`Import failed: ${e.message}`, 'error');
+            }
+        }
+
+        async function loadRepos() {
+            try {
+                const data = await api('GET', '/repos');
+                repos = data.repos;
+                renderRepoList();
+                updateRepoSelects();
+            } catch (e) {
+                console.error('Failed to load repos:', e);
+            }
+        }
+
+        function renderRepoList() {
+            const container = document.getElementById('repo-list');
+
+            if (repos.length === 0) {
+                container.innerHTML = '<p style="color: #8b949e; font-size: 13px;">No repositories imported yet.</p>';
+                return;
+            }
+
+            container.innerHTML = repos.map(repo => `
+                <div class="repo-item ${selectedRepo === repo.repo_id ? 'active' : ''}" 
+                     onclick="selectRepo('${repo.repo_id}')">
+                    <h3>${repo.repo_id.replace('mock_sandbox_', '')}</h3>
+                    <p>${repo.workspace}</p>
+                    <div style="margin-top: 8px; display: flex; gap: 8px; align-items: center;">
+                        <span class="repo-status status-${repo.status}">${repo.status}</span>
+                        ${repo.status === 'created' ?
+                    `<button class="btn-sm btn-primary" onclick="event.stopPropagation(); startIndexing('${repo.repo_id}')">Index</button>` :
+                    ''}
+                        ${repo.stats?.file_count ?
+                    `<span style="font-size: 11px; color: #8b949e;">${repo.stats.file_count} files, ${repo.stats.symbol_count} symbols</span>` :
+                    ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectRepo(repoId) {
+            selectedRepo = repoId;
+            
+            // Reset the graph when changing repos
+            network = null;
+            const graphContainer = document.getElementById('graph-container');
+            const placeholder = document.getElementById('graph-placeholder');
+            if (graphContainer && placeholder) {
+                // Clear any existing graph
+                graphContainer.innerHTML = '';
+                graphContainer.appendChild(placeholder);
+                placeholder.style.display = 'flex';
+                // Re-add legend (hidden)
+                graphContainer.innerHTML += `
+                    <div class="graph-legend" style="display: none;">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #f78166;"></div> Repository
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #58a6ff;"></div> File
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #238636;"></div> Class/Interface
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #d29922;"></div> Function/Method
+                        </div>
+                    </div>
+                `;
+            }
+            
+            renderRepoList();
+            loadRepoStats(repoId);
+            loadFileTree(repoId);
+        }
+
+        async function loadRepoStats(repoId) {
+            try {
+                const data = await api('GET', `/repos/${repoId}`);
+                const statsPanel = document.getElementById('stats-panel');
+                const statsDiv = document.getElementById('index-stats');
+
+                statsPanel.style.display = 'block';
+
+                const stats = data.stats?.index || {};
+                const graph = data.stats?.graph || {};
+
+                statsDiv.innerHTML = `
+                    <div style="font-size: 13px; color: #c9d1d9;">
+                        <p><strong>Files:</strong> ${stats.file_count || 0}</p>
+                        <p><strong>Symbols:</strong> ${stats.symbol_count || 0}</p>
+                        <p><strong>Imports:</strong> ${stats.import_count || 0}</p>
+                        ${graph.node_count ? `<p><strong>Graph Nodes:</strong> ${graph.node_count}</p>` : ''}
+                        ${graph.edge_count ? `<p><strong>Graph Edges:</strong> ${graph.edge_count}</p>` : ''}
+                        ${stats.duration_ms ? `<p><strong>Index Time:</strong> ${(stats.duration_ms / 1000).toFixed(2)}s</p>` : ''}
+                    </div>
+                `;
+            } catch (e) {
+                console.error('Failed to load stats:', e);
+            }
+        }
+
+        async function startIndexing(repoId) {
+            try {
+                showMessage('Starting indexing...', 'info');
+                await api('POST', `/repos/${repoId}/index`);
+
+                // Poll for completion
+                const poll = setInterval(async () => {
+                    const status = await api('GET', `/repos/${repoId}/index/status`);
+
+                    if (status.status === 'completed') {
+                        clearInterval(poll);
+                        showMessage(`Indexing complete! ${status.file_count} files, ${status.symbol_count} symbols`, 'success');
+                        await loadRepos();
+                        loadRepoStats(repoId);
+                    } else if (status.status === 'error') {
+                        clearInterval(poll);
+                        showMessage(`Indexing failed: ${status.error}`, 'error');
+                        await loadRepos();
+                    }
+                }, 1000);
+
+            } catch (e) {
+                showMessage(`Indexing failed: ${e.message}`, 'error');
+            }
+        }
+
+        async function loadFileTree(repoId) {
+            try {
+                const data = await api('GET', `/repos/${repoId}/files`);
+                const container = document.getElementById('file-tree');
+                const panel = document.getElementById('file-tree-panel');
+
+                panel.style.display = 'block';
+
+                if (!data.files?.length) {
+                    container.innerHTML = '<p style="color: #8b949e;">No files found.</p>';
+                    return;
+                }
+
+                // Sort files and build a simple flat tree with virtual directories
+                const files = data.files.sort();
+                let html = '';
+                let currentDir = '';
+
+                files.forEach(file => {
+                    const parts = file.split(/[/\\]/);
+                    const dir = parts.length > 1 ? parts.slice(0, -1).join('/') : '';
+                    const name = parts[parts.length - 1];
+
+                    if (dir !== currentDir && dir !== '') {
+                        html += `<div class="dir-item">📁 ${dir}</div>`;
+                        currentDir = dir;
+                    }
+
+                    html += `
+                        <div class="file-item" data-path="${file}" onclick="openFile('${repoId}', '${file}')">
+                            <span class="file-icon">📄</span>
+                            <span>${name}</span>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html;
+            } catch (e) {
+                console.error('Failed to load file tree:', e);
+            }
+        }
+
+        function openFile(repoId, path) {
+            document.getElementById('code-repo').value = repoId;
+            document.getElementById('code-path').value = path;
+
+            // Highlight in tree
+            document.querySelectorAll('.file-item').forEach(el => {
+                el.classList.toggle('active', el.dataset.path === path);
+            });
+
+            switchTab('code');
+            loadFile();
+        }
+
+        function updateRepoSelects() {
+            const selects = ['search-repo', 'code-repo', 'qa-repo'];
+            selects.forEach(id => {
+                const select = document.getElementById(id);
+                if (!select) return;
+                const currentValue = select.value;
+                select.innerHTML = `<option value="">All Repositories</option>` +
+                    repos.map(r => `<option value="${r.repo_id}">${r.repo_id.replace('mock_sandbox_', '')}</option>`).join('');
+                select.value = currentValue;
+            });
+        }
+
+        // ============ Search ============
+        async function doSearch() {
+            const query = document.getElementById('search-query').value.trim();
+            if (!query) return;
+
+            const strategy = document.getElementById('search-strategy').value;
+            const repoId = document.getElementById('search-repo').value || null;
+
+            const resultsDiv = document.getElementById('search-results');
+            resultsDiv.innerHTML = '<div class="loading"><div class="spinner"></div>Searching...</div>';
+
+            try {
+                const data = await api('POST', '/search', { query, strategy, repo_id: repoId, top_k: 20 });
+                renderSearchResults(data);
+            } catch (e) {
+                resultsDiv.innerHTML = `<div class="message message-error">Search failed: ${e.message}</div>`;
+            }
+        }
+
+        function renderSearchResults(data) {
+            const resultsDiv = document.getElementById('search-results');
+
+            if (!data.results?.length) {
+                resultsDiv.innerHTML = '<p style="color: #8b949e; font-size: 13px;">No results found.</p>';
+                return;
+            }
+
+            resultsDiv.innerHTML = data.results.map((r, i) => `
+                <div class="result-item" onclick="viewResult('${encodeURIComponent(JSON.stringify(r))}')">
+                    <div class="result-header">
+                        <span class="result-title">${r.type ? `[${r.type}] ` : ''}${r.id.split(':').pop()}</span>
+                        <span class="result-score">${(r.score * 100).toFixed(1)}% (${r.source})</span>
+                    </div>
+                    <div class="result-meta">
+                        ${r.file ? `${r.file}${r.line ? `:${r.line}` : ''}` : r.id}
+                        ${r.repo ? ` - ${r.repo.replace('mock_sandbox_', '')}` : ''}
+                    </div>
+                    ${r.content ? `<div class="result-content">${escapeHtml(r.content)}</div>` : ''}
+                    ${r.tags?.length ? `
+                        <div class="result-tags">
+                            ${r.tags.slice(0, 5).map(t => `<span class="tag">${t}</span>`).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function viewResult(encoded) {
+            const result = JSON.parse(decodeURIComponent(encoded));
+            if (result.file && result.repo) {
+                document.getElementById('code-repo').value = result.repo;
+                document.getElementById('code-path').value = result.file;
+                switchTab('code');
+                loadFile(result.line);
+            }
+        }
+
+        // ============ Graph ============
+        async function queryGraph() {
+            const query = document.getElementById('graph-query').value.trim();
+            const nodeType = document.getElementById('graph-node-type').value;
+
+            const container = document.getElementById('node-details');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div>Searching...</div>';
+
+            try {
+                const data = await api('POST', '/graph/query', {
+                    query: query || null,
+                    node_types: nodeType ? [nodeType] : null
+                });
+                renderGraphResults(data.results);
+            } catch (e) {
+                container.innerHTML = `<div class="message message-error">Query failed: ${e.message}</div>`;
+            }
+        }
+
+        function renderGraphResults(results) {
+            const container = document.getElementById('node-details');
+
+            if (!results?.length) {
+                container.innerHTML = '<p style="color: #8b949e; font-size: 13px;">No nodes found.</p>';
+                return;
+            }
+
+            container.innerHTML = results.map(r => `
+                <div class="result-item" onclick="viewNode('${r.id}', '${r.file}', ${r.line || 'null'})">
+                    <div class="result-header">
+                        <span class="result-title">[${r.type}] ${r.name}</span>
+                        ${r.score ? `<span class="result-score">${(r.score * 100).toFixed(1)}%</span>` : ''}
+                    </div>
+                    <div class="result-meta">${r.file || r.id}${r.line ? `:${r.line}` : ''}</div>
+                    ${r.tags?.length ? `
+                        <div class="result-tags">
+                            ${r.tags.slice(0, 5).map(t => `<span class="tag">${t}</span>`).join('')}
+                        </div>
+                    ` : ''}
+                    ${r.neighbors ? `
+                        <div style="margin-top: 8px; font-size: 12px; color: #8b949e;">
+                            <strong style="color: #c9d1d9;">Connections:</strong>
+                            ${r.neighbors.slice(0, 5).map(n => `<div style="padding: 2px 0;">→ ${n.edge_type}: <span style="color: #58a6ff;">${n.node.name}</span> (${n.node.type})</div>`).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function viewNode(id, file, line) {
+            if (file && selectedRepo) {
+                document.getElementById('code-repo').value = selectedRepo;
+                document.getElementById('code-path').value = file;
+                switchTab('code');
+                loadFile(line);
+            }
+        }
+
+        let network = null;
+
+        async function loadGraphVisualization() {
+            if (!selectedRepo) {
+                alert('Please select a repository first');
+                return;
+            }
+
+            const container = document.getElementById('graph-container');
+            const placeholder = document.getElementById('graph-placeholder');
+            const legend = container.querySelector('.graph-legend');
+            
+            // Hide placeholder, show loading
+            if (placeholder) placeholder.style.display = 'none';
+            
+            const loading = document.createElement('div');
+            loading.className = 'loading';
+            loading.id = 'graph-loading';
+            loading.innerHTML = '<div class="spinner"></div>Loading interactive graph...';
+            container.appendChild(loading);
+
+            try {
+                const data = await api('GET', `/graph/${selectedRepo}/nodes?limit=100`);
+                loading.remove();
+                
+                // Check if we have data
+                if (!data.nodes || data.nodes.length === 0) {
+                    container.innerHTML = `
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; color: #8b949e;">
+                            <span style="font-size: 48px; margin-bottom: 16px;">📭</span>
+                            <p style="font-size: 16px; margin-bottom: 8px;">No graph data found</p>
+                            <p style="font-size: 13px;">Make sure the repository has been indexed and contains parseable code files</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Show legend
+                if (legend) legend.style.display = 'flex';
+                
+                renderInteractiveGraph(data);
+            } catch (e) {
+                loading.remove();
+                container.innerHTML = `<div class="message message-error" style="margin: 20px;">Failed to load graph: ${e.message}</div>`;
+            }
+        }
+
+        function renderInteractiveGraph(data) {
+            const container = document.getElementById('graph-container');
+
+            // Map data to vis-network format
+            const nodes = new vis.DataSet(data.nodes.map(n => ({
+                id: n.id,
+                label: n.label || n.name,
+                title: `${n.type}: ${n.name}\n${n.file || ''}`,
+                color: getCategoryColor(n.type),
+                font: { color: '#c9d1d9' },
+                shape: n.type === 'repository' ? 'diamond' : 'dot',
+                size: n.tier === 1 ? 30 : n.tier === 2 ? 20 : 10
+            })));
+
+            const edges = new vis.DataSet(data.edges.map(e => ({
+                from: e.source,
+                to: e.target,
+                label: e.type,
+                arrows: 'to',
+                color: { color: '#30363d', highlight: '#58a6ff' },
+                font: { size: 10, align: 'middle', color: '#8b949e' }
+            })));
+
+            const options = {
+                nodes: {
+                    borderWidth: 2,
+                    shadow: true
+                },
+                edges: {
+                    width: 1,
+                    smooth: { type: 'continuous' }
+                },
+                physics: {
+                    forceAtlas2Based: {
+                        gravitationalConstant: -50,
+                        centralGravity: 0.01,
+                        springLength: 100,
+                        springConstant: 0.08
+                    },
+                    maxVelocity: 50,
+                    solver: 'forceAtlas2Based',
+                    timestep: 0.35,
+                    stabilization: { iterations: 150 }
+                },
+                interaction: {
+                    hover: true,
+                    tooltipDelay: 200
+                }
+            };
+
+            network = new vis.Network(container, { nodes, edges }, options);
+
+            network.on("click", function (params) {
+                if (params.nodes.length > 0) {
+                    const nodeId = params.nodes[0];
+                    showNodeDetails(nodeId);
+                }
+            });
+        }
+
+        function getCategoryColor(type) {
+            switch (type) {
+                case 'repository': return '#f78166';
+                case 'file': return '#58a6ff';
+                case 'class':
+                case 'interface': return '#238636';
+                case 'function':
+                case 'method': return '#d29922';
+                default: return '#8b949e';
+            }
+        }
+
+        async function showNodeDetails(nodeId) {
+            try {
+                const data = await api('POST', '/graph/query', { node_id: nodeId });
+                renderGraphResults(data.results);
+            } catch (e) {
+                console.error('Failed to load node:', e);
+            }
+        }
+
+        // ============ Code Viewer ============
+        async function loadFile(highlightLine = null) {
+            const repoId = document.getElementById('code-repo').value;
+            const path = document.getElementById('code-path').value.trim();
+
+            if (!repoId || !path) {
+                alert('Please select a repository and enter a file path');
+                return;
+            }
+
+            try {
+                const data = await api('GET', `/repos/${repoId}/file?path=${encodeURIComponent(path)}`);
+                renderCode(data.path, data.content, highlightLine);
+            } catch (e) {
+                document.getElementById('code-content').innerHTML =
+                    `<div class="message message-error">Failed to load file: ${e.message}</div>`;
+            }
+        }
+
+        function renderCode(filename, content, highlightLine = null) {
+            document.getElementById('code-filename').textContent = filename;
+
+            const lines = content.split('\n');
+            document.getElementById('code-lines').textContent = `${lines.length} lines`;
+
+            const codeDiv = document.getElementById('code-content');
+            codeDiv.innerHTML = lines.map((line, i) => {
+                const lineNum = i + 1;
+                const isHighlight = highlightLine && lineNum === highlightLine;
+                return `<div class="${isHighlight ? 'highlight-line' : ''}">` +
+                    `<span class="line-number">${String(lineNum).padStart(4)}</span>${escapeHtml(line)}</div>`;
+            }).join('');
+
+            // Scroll to highlight
+            if (highlightLine) {
+                const highlightEl = codeDiv.querySelector('.highlight-line');
+                if (highlightEl) highlightEl.scrollIntoView({ block: 'center' });
+            }
+        }
+
+        // ============ UI Helpers ============
+        function showMessage(text, type = 'info') {
+            // Create temporary message
+            const msg = document.createElement('div');
+            msg.className = `message message-${type}`;
+            msg.textContent = text;
+            msg.style.cssText = 'position: fixed; top: 80px; right: 20px; z-index: 1000; max-width: 400px;';
+            document.body.appendChild(msg);
+            setTimeout(() => msg.remove(), 5000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.tab[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            
+            // Auto-load graph when switching to Graph Explorer tab
+            if (tabName === 'graph' && selectedRepo && !network) {
+                loadGraphVisualization();
+            }
+        }
+
+        // ============ Event Listeners ============
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+        });
+
+        document.getElementById('search-query').addEventListener('keypress', e => {
+            if (e.key === 'Enter') doSearch();
+        });
+
+        document.getElementById('graph-query').addEventListener('keypress', e => {
+            if (e.key === 'Enter') queryGraph();
+        });
+
+        // ============ Organization Functions ============
+        let orgNetwork = null;
+        let currentOrg = null;
+
+        async function refreshOrgs() {
+            try {
+                const result = await api('GET', '/org');
+                const selector = document.getElementById('org-selector');
+                selector.innerHTML = '<option value="">Select Organization</option>';
+                
+                result.organizations.forEach(org => {
+                    const option = document.createElement('option');
+                    option.value = org.name;
+                    option.textContent = `${org.name} (${org.repo_count} repos)${org.graph_available ? ' ✓' : ''}`;
+                    selector.appendChild(option);
+                });
+            } catch (e) {
+                console.error('Failed to load organizations:', e);
+            }
+        }
+
+        async function loadOrgData() {
+            const orgName = document.getElementById('org-selector').value;
+            document.getElementById('index-org-btn').disabled = !orgName;
+            
+            if (!orgName) {
+                document.getElementById('org-stats').style.display = 'none';
+                return;
+            }
+            
+            currentOrg = orgName;
+            
+            try {
+                // Load org stats
+                const stats = await api('GET', `/org/${orgName}/stats`);
+                
+                document.getElementById('org-stats').style.display = 'block';
+                document.getElementById('org-repo-count').textContent = stats.repos_count || 0;
+                document.getElementById('org-node-count').textContent = stats.total_nodes || 0;
+                document.getElementById('org-edge-count').textContent = stats.total_edges || 0;
+                document.getElementById('org-cross-repo-count').textContent = stats.cross_repo_edges || 0;
+                
+                // Show message if not indexed
+                if (stats.message) {
+                    document.getElementById('org-graph-container').innerHTML = 
+                        `<p style="color: #8b949e; padding: 20px; text-align: center;">${stats.message}</p>`;
+                }
+                
+                if (stats.graph_indexed && stats.total_nodes > 0) {
+                    // Load graph visualization
+                    await loadOrgGraph(orgName);
+                    
+                    // Load dependencies
+                    await loadOrgDependencies(orgName);
+                    
+                    // Load relationships
+                    await loadOrgRelationships(orgName);
+                }
+            } catch (e) {
+                console.error('Failed to load org data:', e);
+                showMessage(`Error loading organization: ${e.message}`, 'error');
+            }
+        }
+
+        async function indexOrg() {
+            const orgName = document.getElementById('org-selector').value;
+            if (!orgName) return;
+            
+            try {
+                showMessage(`Indexing organization ${orgName}...`, 'info');
+                const result = await api('POST', `/org/${orgName}/index`);
+                showMessage(`Indexed ${result.repos_indexed} repos with ${result.cross_repo_relationships} cross-repo links`, 'success');
+                
+                await loadOrgData();
+            } catch (e) {
+                showMessage(`Indexing failed: ${e.message}`, 'error');
+            }
+        }
+
+        async function loadOrgGraph(orgName) {
+            try {
+                const graphData = await api('GET', `/org/${orgName}/graph?max_nodes=200`);
+                
+                const container = document.getElementById('org-graph-container');
+                container.innerHTML = '';
+                
+                // Convert to vis-network format
+                const nodes = new vis.DataSet(graphData.nodes.map(n => ({
+                    id: n.id,
+                    label: n.label,
+                    group: n.type || n.group,
+                    title: `${n.type}: ${n.label}${n.repo ? ' (' + n.repo + ')' : ''}`,
+                    shape: n.type === 'repository' ? 'box' : (n.type === 'dependency' ? 'diamond' : 'dot'),
+                    color: getNodeColor(n.type || n.group)
+                })));
+                
+                const edges = new vis.DataSet(graphData.edges.map((e, i) => ({
+                    id: `edge-${i}`,
+                    from: e.source,
+                    to: e.target,
+                    label: e.label,
+                    arrows: 'to',
+                    color: { color: '#8b949e', opacity: 0.6 }
+                })));
+                
+                const options = {
+                    physics: {
+                        stabilization: { iterations: 100 },
+                        barnesHut: { gravitationalConstant: -2000, springLength: 150 }
+                    },
+                    groups: {
+                        repo: { color: { background: '#238636', border: '#2ea043' } },
+                        repository: { color: { background: '#238636', border: '#2ea043' } },
+                        dependency: { color: { background: '#d29922', border: '#e3b341' } },
+                        class: { color: { background: '#58a6ff', border: '#79b8ff' } },
+                        function: { color: { background: '#a371f7', border: '#bc8cff' } }
+                    }
+                };
+                
+                orgNetwork = new vis.Network(container, { nodes, edges }, options);
+                
+                orgNetwork.on('click', params => {
+                    if (params.nodes.length > 0) {
+                        const nodeId = params.nodes[0];
+                        const node = graphData.nodes.find(n => n.id === nodeId);
+                        console.log('Selected node:', node);
+                    }
+                });
+                
+            } catch (e) {
+                console.error('Failed to load org graph:', e);
+                document.getElementById('org-graph-container').innerHTML = 
+                    `<p style="color: #f85149; padding: 20px;">Error loading graph: ${e.message}</p>`;
+            }
+        }
+
+        function getNodeColor(type) {
+            const colors = {
+                repository: '#238636',
+                repo: '#238636',
+                dependency: '#d29922',
+                class: '#58a6ff',
+                function: '#a371f7',
+                file: '#8b949e',
+                module: '#3fb950'
+            };
+            return colors[type] || '#8b949e';
+        }
+
+        async function loadOrgDependencies(orgName) {
+            try {
+                const data = await api('GET', `/org/${orgName}/dependencies`);
+                const container = document.getElementById('org-dependencies');
+                
+                if (data.shared_dependencies.length === 0) {
+                    container.innerHTML = '<p style="color: #8b949e; font-size: 13px;">No shared dependencies found.</p>';
+                    return;
+                }
+                
+                container.innerHTML = data.shared_dependencies.slice(0, 15).map(dep => `
+                    <div style="padding: 8px; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between;">
+                        <span style="color: #58a6ff;">${dep.name}</span>
+                        <span style="color: #8b949e; font-size: 12px;">${dep.repo_count} repos</span>
+                    </div>
+                `).join('');
+            } catch (e) {
+                document.getElementById('org-dependencies').innerHTML = 
+                    `<p style="color: #f85149;">Error: ${e.message}</p>`;
+            }
+        }
+
+        async function loadOrgRelationships(orgName) {
+            try {
+                const data = await api('GET', `/org/${orgName}/relationships`);
+                const container = document.getElementById('org-relationships');
+                
+                if (data.relationships.length === 0) {
+                    container.innerHTML = '<p style="color: #8b949e; font-size: 13px;">No cross-repo relationships found.</p>';
+                    return;
+                }
+                
+                container.innerHTML = data.relationships.slice(0, 10).map(rel => `
+                    <div style="padding: 8px; border-bottom: 1px solid #30363d;">
+                        <div style="font-size: 12px; color: #3fb950;">${rel.relationship_type}</div>
+                        <div style="font-size: 11px; color: #8b949e;">
+                            ${rel.repos_involved ? rel.repos_involved.join(' ↔ ') : `${rel.from_repo || '?'} → ${rel.to_repo || '?'}`}
+                        </div>
+                        <div style="font-size: 10px; color: #6e7681; margin-top: 2px;">
+                            ${rel.description || ''}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                document.getElementById('org-relationships').innerHTML = 
+                    `<p style="color: #f85149;">Error: ${e.message}</p>`;
+            }
+        }
+
+        async function askOrgQuestion() {
+            const question = document.getElementById('org-question').value.trim();
+            if (!question || !currentOrg) return;
+            
+            const answerDiv = document.getElementById('org-answer');
+            answerDiv.style.display = 'block';
+            answerDiv.innerHTML = '<p style="color: #8b949e;">Thinking...</p>';
+            
+            try {
+                const result = await api('POST', `/org/${currentOrg}/ask`, {
+                    question: question,
+                    max_retrievals: 10
+                });
+                
+                answerDiv.innerHTML = `
+                    <div style="margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #30363d;">
+                        <strong style="color: #58a6ff;">Answer:</strong>
+                    </div>
+                    <div style="color: #c9d1d9; white-space: pre-wrap;">${result.answer}</div>
+                    <div style="margin-top: 12px; font-size: 11px; color: #8b949e;">
+                        Searched ${result.repos_searched} repos | ${result.total_results} results | 
+                        Model: ${result.model || 'unknown'}
+                    </div>
+                `;
+            } catch (e) {
+                answerDiv.innerHTML = `<p style="color: #f85149;">Error: ${e.message}</p>`;
+            }
+        }
+
+        document.getElementById('org-question')?.addEventListener('keypress', e => {
+            if (e.key === 'Enter') askOrgQuestion();
+        });
+
+        // ============ Init ============
+        async function init() {
+            await Promise.all([
+                loadLLMStatus(),
+                loadWorkspaces(),
+                loadRepos(),
+                refreshOrgs()
+            ]);
+        }
+        
+        init();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,24 @@
+{
+  "snicat.go": {
+    "file_path": "snicat.go",
+    "file_hash": "4c378542ff13971fb2d6347613e086a07443f06797ee32fcf8d687cad544d7d9",
+    "language": "go",
+    "symbol_count": 3,
+    "import_count": 6,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-01-30T18:36:22.604759",
+    "embedding_model": "voyage-code-2"
+  },
+  "python\\snicat.py": {
+    "file_path": "python\\snicat.py",
+    "file_hash": "acc24157d1f54df89108080054f49c8ffb72c7198e6202e3cc45d4f695c7f35e",
+    "language": "python",
+    "symbol_count": 0,
+    "import_count": 3,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-01-30T18:36:22.605514",
+    "embedding_model": "voyage-code-2"
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "eslint.config.mjs": {
+    "file_path": "eslint.config.mjs",
+    "file_hash": "c2acded5bcc99fc4c6f381830132fccba33a2d62b68d19e59efa1b2becf7326c",
+    "language": "javascript",
+    "symbol_count": 0,
+    "import_count": 5,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-01-28T23:41:20.869897",
+    "embedding_model": "voyage-code-2"
+  },
+  "prettier.config.mjs": {
+    "file_path": "prettier.config.mjs",
+    "file_hash": "c279e7d3b50cb0370d20c514b1aacf1c3ed125a52c7e9b4e2a348e1ce0d04ca2",
+    "language": "javascript",
+    "symbol_count": 0,
+    "import_count": 0,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-01-28T23:41:20.869897",
+    "embedding_model": "voyage-code-2"
+  },
+  "src\\_module-installer\\installer.js": {
+    "file_path": "src\\_module-installer\\installer.js",
+    "file_hash": "0e360f155c64ef008c7a2523f7d5afe4e601519e37511d4b23cc7e8436654fe3",
+    "language": "javascript",
+    "symbol_count": 12,
+    "import_count": 0,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-01-28T23:41:20.872108",
+    "embedding_model": "voyage-code-2"
+  },
+  "test\\test-agent-schema.js": {
+    "file_path": "test\\test-agent-schema.js",
+    "file_hash": "c641df4ebaaa2a726dec8a6d3ef6663c5ba71310b234d71b2195ced4f786c0e7",
+    "language": "javascript",
+    "symbol_count": 56,
+    "import_count": 0,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-01-28T23:41:20.873133",
+    "embedding_model": "voyage-code-2"
+  },
+  "test\\unit-test-schema.js": {
+    "file_path": "test\\unit-test-schema.js",
+    "file_hash": "65a7338b6972d5782fd6a24fc15f8ba8a1cb2adf64173d17bc3c588175b6a80e",
+    "language": "javascript",
+    "symbol_count": 6,
+    "import_count": 0,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-01-28T23:41:20.874691",
+    "embedding_model": "voyage-code-2"
+  },
+  "test\\validate-agent-schema.js": {
+    "file_path": "test\\validate-agent-schema.js",
+    "file_hash": "289c6613080b73d059584103c0dfd818d708dbd736e39df3a8e93988150d3869",
+    "language": "javascript",
+    "symbol_count": 16,
+    "import_count": 0,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-01-28T23:41:20.876243",
+    "embedding_model": "voyage-code-2"
+  },
+  "test\\schema\\agent.js": {
+    "file_path": "test\\schema\\agent.js",
+    "file_hash": "0eb6cda052e66f9484c1fbe21bb3a9c5b01ec4ce8ff1befe086a7728ecf28cda",
+    "language": "javascript",
+    "symbol_count": 54,
+    "import_count": 0,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-01-28T23:41:20.877826",
+    "embedding_model": "voyage-code-2"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "competition.py": {
+    "file_path": "competition.py",
+    "file_hash": "56eb7bb3027e94cc648f15d3e7fc21615c013d9b9c74cf22729760177fc1dca2",
+    "language": "python",
+    "symbol_count": 7,
+    "import_count": 9,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-01-28T21:55:27.890786",
+    "embedding_model": "voyage-code-2"
+  },
+  "practical.py": {
+    "file_path": "practical.py",
+    "file_hash": "dc4a9806d10dce93b99c2a5ae6fae9d83d40fece6a373cf0e54f9523f766b64e",
+    "language": "python",
+    "symbol_count": 17,
+    "import_count": 9,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-01-28T21:55:27.897234",
+    "embedding_model": "voyage-code-2"
+  },
+  "template_bot.py": {
+    "file_path": "template_bot.py",
+    "file_hash": "af804714572a7ae6dd228b073457e3c43122cfddf41e91b1c396185a3a5bfde5",
+    "language": "python",
+    "symbol_count": 4,
+    "import_count": 3,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-01-28T21:55:27.900872",
+    "embedding_model": "voyage-code-2"
+  },
+  "bots\\example_bot1.py": {
+    "file_path": "bots\\example_bot1.py",
+    "file_hash": "71e0a08411dbe0ca20a90930b60beeab96b77897d9804c11d2739100f5ec4456",
+    "language": "python",
+    "symbol_count": 6,
+    "import_count": 3,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-01-28T21:55:27.905735",
+    "embedding_model": "voyage-code-2"
+  },
+  "bots\\example_bot2.py": {
+    "file_path": "bots\\example_bot2.py",
+    "file_hash": "c2892eb86abc927a68e667b85ecaf73212187a8fb4a8dc23be6d33feb611571d",
+    "language": "python",
+    "symbol_count": 7,
+    "import_count": 3,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-01-28T21:55:27.908010",
+    "embedding_model": "voyage-code-2"
+  },
+  "bots\\shobhit_chessbot.py": {
+    "file_path": "bots\\shobhit_chessbot.py",
+    "file_hash": "fdf150e51676b5e2c1e4b9768d541ef79960499d3854aa5d717af8cf7339ecdc",
+    "language": "python",
+    "symbol_count": 9,
+    "import_count": 3,
+    "export_count": 0,
+    "chunk_count": 0,
+    "indexed_at": "2026-01-28T21:55:27.912045",
+    "embedding_model": "voyage-code-2"
+  }
+}
