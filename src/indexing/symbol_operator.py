@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Optional, List, Dict, Any, Set, Tuple
 from dataclasses import dataclass, field
 from enum import Enum
+from venv import logger
 
 from src.models.symbols import Symbol, SymbolType, Position, Range, FileParseResult
 from src.indexing.tree_sitter_parser import TreeSitterParser
@@ -782,21 +783,42 @@ class SymbolOperator:
     
     def _find_symbol_by_id(self, symbol_id: str) -> Optional[Symbol]:
         """Find a symbol by its ID."""
+        if not symbol_id or not isinstance(symbol_id, str):
+            logger.warning("empty or invalid symbol_id provided")
+            return None
+        
         # Parse ID format: file:line:name
         parts = symbol_id.split(':')
+
         if len(parts) < 3:
+            logger.warning(f"invalid symbol_id format : {symbol_id}")
             return None
         
         # Handle Windows paths with drive letters (C:)
-        if len(parts) > 3 and len(parts[0]) == 1:
+        try:
+          if len(parts) > 3 and len(parts[0]) == 1:
             # Windows path: C:\path\file.py:10:name
             file_path = ':'.join(parts[:-2])
             line_num = int(parts[-2])
             name = parts[-1]
-        else:
+          else:
             file_path = parts[0]
-            line_num = int(parts[1])
+            line_part = parts[1]
             name = parts[2]
+
+            line_num = int(line_part)
+
+            if line_num < 0:
+                logger.error(f" Negative line number in symbol_id: {symbol_id}")
+                return None
+        except ValueError:
+            logger.error(f" Invalid line number in symbol_id: {symbol_id}")
+            return None
+        
+        except Exception:
+            logger.error(f" Error parsing symbol_id: {symbol_id}")
+            return None
+            
         
         # Search in symbol index
         symbols = self._symbol_index.get(file_path, [])

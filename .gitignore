@@ -20,6 +20,7 @@ env/
 ENV/
 env.bak/
 venv.bak/
+venv
 
 # -----------------
 # Distribution / Packaging
@@ -109,6 +110,7 @@ poetry.lock
 # -----------------
 .pdm.toml
 pdm.lock
+node_modules
 
 # -----------------
 # PEP 582
