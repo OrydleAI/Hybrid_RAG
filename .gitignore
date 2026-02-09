@@ -13,7 +13,7 @@ __pycache__/
 # -----------------
 # Virtual Environments
 # -----------------
-venv/
+venv
 .venv/
 env/
 .env/
@@ -368,3 +368,4 @@ site/
 .benchmarks/
 .profiling/
 profile_output/
+venv 
