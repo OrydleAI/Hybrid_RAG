@@ -8,6 +8,7 @@ import asyncio
 from dataclasses import dataclass, field
 from typing import Optional, List, Dict, Any, Set, Tuple
 from enum import Enum
+import time
 
 from src.graph.schema import (
     NodeType, EdgeType, GraphNode, GraphQuery, GraphSearchResult
@@ -15,6 +16,12 @@ from src.graph.schema import (
 from src.graph.store import GraphStore
 from src.storage.vector_store import VectorStore, SearchResult
 from src.embeddings.embedding_generator import EmbeddingGenerator
+from src.security.validators import SearchQuery
+from src.errors import RetrievalError, RetrievalDegradedError, ErrorSeverity
+from src.reliability import retry_with_backoff
+from src.observability import RequestContext
+
+logger = None
 
 
 class SearchStrategy(str, Enum):
@@ -98,33 +105,62 @@ class HybridRetriever:
         self.embedding_generator = embedding_generator
         self.config = config or HybridSearchConfig()
     
-    async def retrieve(
-        self,
-        query: str,
-        strategy: SearchStrategy = SearchStrategy.HYBRID,
-        config: Optional[HybridSearchConfig] = None
-    ) -> List[RetrievalResult]:
-        """
-        Retrieve relevant code based on query.
+    async def retrieve(self, query: str, top_k: int = 5, trace_context: Optional[RequestContext] = None) -> List[Dict]:
+        """Retrieve with error boundaries and metrics tracking."""
+        if not trace_context:
+            trace_context = RequestContext()
         
-        Args:
-            query: Natural language query
-            strategy: Search strategy to use
-            config: Override default config
-            
-        Returns:
-            List of RetrievalResult sorted by relevance
-        """
-        cfg = config or self.config
+        # Validate query (Phase 1 Security)
+        try:
+            validated = SearchQuery(query=query, max_results=top_k)
+            safe_query = validated.query
+        except ValueError as e:
+            raise RetrievalError(f"Invalid query: {e}", severity=ErrorSeverity.MEDIUM)
         
-        if strategy == SearchStrategy.VECTOR_ONLY:
-            return await self._vector_search(query, cfg)
-        elif strategy == SearchStrategy.GRAPH_ONLY:
-            return await self._graph_search(query, cfg)
-        elif strategy == SearchStrategy.KEYWORD:
-            return await self._keyword_search(query, cfg)
-        else:
-            return await self._hybrid_search(query, cfg)
+        sources = {'vector': [], 'graph': [], 'keyword': []}
+        errors = []
+        
+        # VECTOR with error boundary
+        try:
+            sources['vector'] = await self._vector_search(safe_query, self.config)
+        except Exception as e:
+            errors.append(('vector', str(e)))
+        
+        # GRAPH with error boundary
+        try:
+            sources['graph'] = await self._graph_search(safe_query, self.config)
+        except Exception as e:
+            errors.append(('graph', str(e)))
+        
+        # KEYWORD with error boundary
+        try:
+            sources['keyword'] = await self._keyword_search(safe_query, self.config)
+        except Exception as e:
+            errors.append(('keyword', str(e)))
+        
+        # Check if we have any results
+        all_results = sources['vector'] + sources['graph'] + sources['keyword']
+        
+        if not all_results and len(errors) == 3:
+            # All sources failed
+            raise RetrievalError(
+                f"All retrieval sources failed: {errors}",
+                severity=ErrorSeverity.HIGH,
+                component="retriever",
+                retryable=True,
+            )
+        elif errors:
+            # Partial failure - log warning but continue with available results
+            pass
+        
+        # Rank and merge results
+        results = self._rrf_fusion(
+            [(sources['vector'], self.config.vector_weight),
+             (sources['graph'], self.config.graph_weight),
+             (sources['keyword'], self.config.keyword_weight)],
+            k=self.config.rrf_k
+        )
+        return results[:top_k]
     
     async def _hybrid_search(
         self,

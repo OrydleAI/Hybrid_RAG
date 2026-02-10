@@ -3,19 +3,21 @@ LSP (Language Server Protocol) client for enriching symbols with type informatio
 Provides definition, references, and hover information.
 """
 import asyncio
-from asyncio.log import logger
 import json
 import os
 import subprocess
 import time
+import logging
 from pathlib import Path
 from typing import Optional, List, Dict, Any, Tuple
 from dataclasses import dataclass
 from abc import ABC, abstractmethod
-from venv import logger
 
 from src.models.symbols import Symbol, Position, LSPEnrichment
+from src.reliability import retry_with_backoff, CircuitBreaker
+from src.errors import LSPError, LSPTimeoutError, LSPUnavailableError, ErrorSeverity, ParseError
 
+logger = logging.getLogger(__name__)
 
 @dataclass
 class LSPLocation:
@@ -75,7 +77,7 @@ class BaseLSPClient(ABC):
     """Abstract base class for LSP clients."""
     
     @abstractmethod
-    async def initialize(self, workspace_path: str):
+    async def initialize(self, workspace_path: str) -> Dict[str, Any]:
         """Initialize the LSP connection."""
         pass
     
@@ -293,38 +295,39 @@ class StdioLSPClient(BaseLSPClient):
             # Clean up on any error
             await self.shutdown()
             raise
+    
     async def shutdown(self):
-     """Shutdown the LSP server."""
-     # Clear pending requests
-     self._pending.clear()
-    
-     # Send shutdown with timeout
-     if self._initialized:
-        try:
-            await asyncio.wait_for(
-                self._send_request("shutdown", None), 
-                timeout=5.0
-            )
-        except asyncio.TimeoutError:
-            logger.warning("LSP shutdown timed out")
-    
-     # Use non-blocking process termination
-     if self.process:
-        self.process.terminate()
-        try:
-            await asyncio.wait_for(
-                asyncio.get_event_loop().run_in_executor(
-                    None, self.process.wait
-                ),
-                timeout=5.0
-            )
-        except asyncio.TimeoutError:
-            self.process.kill()
-        finally:
-            # Explicitly close pipes
-            for pipe in [self.process.stdin, self.process.stdout, self.process.stderr]:
-                if pipe:
-                    pipe.close()
+        """Shutdown the LSP server."""
+        # Clear pending requests
+        self._pending.clear()
+        
+        # Send shutdown with timeout
+        if self._initialized:
+            try:
+                await asyncio.wait_for(
+                    self._send_request("shutdown", None), 
+                    timeout=5.0
+                )
+            except asyncio.TimeoutError:
+                logger.warning("LSP shutdown timed out")
+        
+        # Use non-blocking process termination
+        if self.process:
+            self.process.terminate()
+            try:
+                await asyncio.wait_for(
+                    asyncio.get_event_loop().run_in_executor(
+                        None, self.process.wait
+                    ),
+                    timeout=5.0
+                )
+            except asyncio.TimeoutError:
+                self.process.kill()
+            finally:
+                # Explicitly close pipes
+                for pipe in [self.process.stdin, self.process.stdout, self.process.stderr]:
+                    if pipe:
+                        pipe.close()
     
     async def get_definition(self, file_path: str, position: Position) -> Optional[LSPLocation]:
         """Get definition location."""
@@ -373,8 +376,9 @@ class StdioLSPClient(BaseLSPClient):
         
         return locations
     
+    @retry_with_backoff(max_attempts=2, base_delay=0.2)
     async def get_hover(self, file_path: str, position: Position) -> Optional[HoverInfo]:
-        """Get hover information."""
+        """Get hover information for symbol at position with retry."""
         # Check cache
         cache_key = f"hover:{file_path}:{position.line}:{position.column}"
         if self.cache:
@@ -387,14 +391,21 @@ class StdioLSPClient(BaseLSPClient):
             "position": position.to_lsp_position()
         }
         
-        result = await self._send_request("textDocument/hover", params)
-        
-        hover = self._parse_hover(result)
-        
-        if self.cache:
-            self.cache.set(cache_key, hover)
-        
-        return hover
+        try:
+            result = await self._send_request("textDocument/hover", params)
+            hover = self._parse_hover(result)
+            
+            if self.cache:
+                self.cache.set(cache_key, hover)
+            
+            return hover
+        except Exception as e:
+            raise LSPError(
+                message=f"Hover request failed: {str(e)}",
+                severity=ErrorSeverity.MEDIUM,
+                component="lsp_client",
+                retryable=True
+            )
     
     async def enrich_symbol(self, symbol: Symbol) -> LSPEnrichment:
         """
@@ -525,10 +536,12 @@ class StdioLSPClient(BaseLSPClient):
             try:
                 # Read in 4KB chunks for efficiency
                 try:
+                    if not self.process or not self.process.stdout:
+                        break
                     chunk = await asyncio.wait_for(
                         loop.run_in_executor(
                             None,
-                            lambda: self.process.stdout.read(4096)
+                            lambda: self.process.stdout.read(4096) if self.process.stdout else b''
                         ),
                         timeout=30.0
                     )
@@ -553,9 +566,11 @@ class StdioLSPClient(BaseLSPClient):
                     
                     # Read content
                     while len(buffer) < content_length:
+                        if not self.process or not self.process.stdout:
+                            break
                         chunk = await asyncio.get_event_loop().run_in_executor(
                             None,
-                            lambda n=content_length - len(buffer): self.process.stdout.read(n)
+                            lambda n=content_length - len(buffer): self.process.stdout.read(n) if self.process.stdout else b''
                         )
                         if not chunk:
                             break

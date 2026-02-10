@@ -1,10 +1,13 @@
-
 import os
 import asyncio
 import logging
+import shlex
+import subprocess
 from pathlib import Path
 from typing import Optional, List, Dict, Any
 from datetime import datetime
+from src.security.validators import SafePath
+from src.errors import ParseError, LSPError, LSPTimeoutError, LSPUnavailableError, ErrorSeverity
 
 from src.models.symbols import (
     Symbol, FileParseResult, IndexResult, LSPEnrichment
@@ -418,44 +421,61 @@ class MockSandbox:
         return enrichments
     
     async def read_file(self, file_path: str) -> str:
-        """Read a file from the workspace."""
-        abs_path = os.path.join(self.workspace_path, file_path)
-        with open(abs_path, 'r', encoding='utf-8') as f:
-            return f.read()
+        """Read file contents with path validation."""
+        from pydantic import ValidationError
+        
+        try:
+            safe_path = SafePath.validate_and_resolve(self.workspace_path, file_path)
+        except (ValueError, ValidationError) as e:
+            logger.error(f"SECURITY: Unauthorized file access blocked: {file_path}")
+            raise ValueError(f"Invalid path: {file_path}") from e
+        
+        try:
+            with open(safe_path, 'r', encoding='utf-8') as f:
+                return f.read()
+        except FileNotFoundError:
+            raise FileNotFoundError(f"File not found: {file_path}")
     
-    async def write_file(self, file_path: str, content: str):
-        """Write a file to the workspace."""
-        abs_path = os.path.join(self.workspace_path, file_path)
-        os.makedirs(os.path.dirname(abs_path), exist_ok=True)
-        with open(abs_path, 'w', encoding='utf-8') as f:
-            f.write(content)
+    async def write_file(self, file_path: str, content: str) -> None:
+        """Write file contents with path validation."""
+        from pydantic import ValidationError
+        
+        try:
+            safe_path = SafePath.validate_and_resolve(self.workspace_path, file_path)
+        except (ValueError, ValidationError) as e:
+            logger.error(f"SECURITY: Unauthorized file write blocked: {file_path}")
+            raise ValueError(f"Invalid path: {file_path}") from e
+        
+        try:
+            safe_path.parent.mkdir(parents=True, exist_ok=True)
+            with open(safe_path, 'w', encoding='utf-8') as f:
+                f.write(content)
+        except IOError as e:
+            raise IOError(f"Failed to write {file_path}: {e}")
     
-    async def execute(self, command: str) -> Dict[str, Any]:
-        """
-        Execute a command in the workspace.
+    async def execute(self, command: str) -> dict:
+        """Execute command safely without shell injection."""
+        import shlex
         
-        Args:
-            command: Shell command to run
-            
-        Returns:
-            Dict with stdout, stderr, and return code
-        """
-        import subprocess
-        
-        result = subprocess.run(
-            command,
-            shell=True,
-            cwd=self.workspace_path,
-            capture_output=True,
-            text=True,
-            timeout=60
-        )
-        
-        return {
-            "stdout": result.stdout,
-            "stderr": result.stderr,
-            "returncode": result.returncode
-        }
+        try:
+            args = shlex.split(command)  # Parse: "pytest; rm" -> ["pytest;", "rm"]
+            result = subprocess.run(
+                args,
+                shell=False,  # CRITICAL: No shell, no interpretation of ; | && etc
+                capture_output=True,
+                timeout=30,
+                text=True,
+                cwd=self.workspace_path
+            )
+            return {
+                "stdout": result.stdout,
+                "stderr": result.stderr,
+                "returncode": result.returncode,
+            }
+        except FileNotFoundError:
+            raise ValueError(f"Command not found: {args[0]}")
+        except subprocess.TimeoutExpired:
+            raise TimeoutError(f"Command timeout (30s): {command}")
     
     def get_stats(self) -> Dict[str, Any]:
         """Get sandbox statistics."""
