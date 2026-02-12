@@ -254,6 +254,14 @@ $RECYCLE.BIN/
 *.lnk
 
 # -----------------
+# OneDrive
+# -----------------
+*~$*
+*.tmp
+*.lnk
+~$*
+
+# -----------------
 # Linux
 # -----------------
 *~
@@ -351,6 +359,46 @@ models/
 # -----------------
 test_output/
 test_results/
+
+# -----------------
+# Tree-sitter build artifacts
+# -----------------
+*.so
+*.dylib
+*.dll
+build/
+tree-sitter-*/
+.tree-sitter/
+
+# -----------------
+# LSP state and logs
+# -----------------
+.lsp/
+lsp_state/
+lsp_logs/
+*.lsp.log
+pylsp.log
+pyright.log
+
+# -----------------
+# Python language server cache
+# -----------------
+.pyright/
+.pylance/
+pyrightconfig.json.cache
+typings/
+
+# -----------------
+# FAISS-specific
+# -----------------
+*.faiss.lock
+faiss_gpu_test/
+
+# -----------------
+# Generated reports (temporary)
+# -----------------
+validate_implementation.py
+validation_output.txt
 
 # ============================================
 # Documentation Build

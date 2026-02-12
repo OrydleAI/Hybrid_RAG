@@ -7,7 +7,7 @@ from typing import Optional, List, Dict, Any
 from datetime import datetime
 
 from src.models.symbols import (
-    Symbol, FileParseResult, IndexResult, LSPEnrichment
+    Symbol, FileParseResult, IndexResult, LSPEnrichment, Chunk
 )
 from src.indexing.tree_sitter_parser import TreeSitterParser, EXTENSION_TO_LANGUAGE
 from src.indexing.lsp_client import BaseLSPClient, MockLSPClient, StdioLSPClient, create_lsp_client
@@ -16,7 +16,7 @@ from src.indexing.symbol_operator import (
 )
 
 from src.embeddings.embedding_generator import EmbeddingGenerator, EmbeddingConfig, EmbeddingProvider
-from src.embeddings.chunker import FunctionLevelChunker, ChunkingConfig
+from src.embeddings.chunker import FunctionLevelChunker, ParentAwareChunker, ChunkingConfig
 from src.storage.vector_store import VectorStore, VectorStoreConfig, InMemoryVectorStore, create_vector_store
 from src.storage.metadata_store import MetadataStore, FileBasedMetadataStore, FileMetadata, IndexState
 
@@ -33,6 +33,13 @@ from src.graph.retriever import (
 from src.graph.graphrag import (
     GraphRAGPipeline, GraphRAGConfig, GraphRAGState, SearchMode as GraphRAGSearchMode
 )
+
+# Core infrastructure
+from src.core.circuit_breaker import CircuitBreaker, CircuitState, CircuitBreakerConfig
+from src.core.security import QuerySanitizer, ContextSizeLimiter
+from src.core.observability import QueryTracer, MetricsCollector, TraceContext, SpanKind
+from src.graph.query_intelligence import IntentClassifier, ContextReranker, RetrievalPolicyEngine
+from src.llm.client import LLMClient, LLMConfig
 
 
 logger = logging.getLogger(__name__)
@@ -123,7 +130,7 @@ class MockSandbox:
         self._lsp_clients: Dict[str, BaseLSPClient] = {}
         
         # Embedding pipeline components
-        self.chunker = FunctionLevelChunker(ChunkingConfig())
+        self.chunker = ParentAwareChunker(ChunkingConfig())
         self.embed_gen = EmbeddingGenerator(EmbeddingConfig(provider=self.config.embedding_provider))
         self.vector_store = create_vector_store(VectorStoreConfig())
         self.metadata_store = FileBasedMetadataStore(self.config.storage_dir)
@@ -148,6 +155,34 @@ class MockSandbox:
         
         # Symbol operations (code manipulation capabilities)
         self.symbol_operator: Optional[SymbolOperator] = None
+        
+        # Core infrastructure
+        self._query_sanitizer = QuerySanitizer()
+        self._context_limiter = ContextSizeLimiter(max_tokens=8000)
+        self._query_tracer = QueryTracer()
+        self._metrics = MetricsCollector()
+        self._intent_classifier = IntentClassifier()
+        self._context_reranker = ContextReranker()
+        self._cb_vector = CircuitBreaker(
+            service_name="vector_store",
+            config=CircuitBreakerConfig(failure_threshold=5, recovery_timeout_sec=30.0)
+        )
+        self._cb_llm = CircuitBreaker(
+            service_name="llm",
+            config=CircuitBreakerConfig(failure_threshold=3, recovery_timeout_sec=60.0)
+        )
+        
+        # Intelligence & LLM
+        self._policy_engine = RetrievalPolicyEngine()
+        self.llm_client = LLMClient(LLMConfig(), memory_manager=None)
+        
+        if self.config.enable_graph:
+            self.retriever = create_hybrid_retriever(
+                self.vector_store,
+                self.graph_store,
+                self.embed_gen,
+                self.llm_client
+            )
         
         # State
         self.id = f"mock_sandbox_{Path(workspace_path).name}"
@@ -351,15 +386,30 @@ class MockSandbox:
             timestamp=datetime.now()
         )
         
-        # Build Graph RAG layer
         if self.config.enable_graph and self.graph_store:
             self.graph_builder = GraphBuilder(self.graph_store)
-            self.graph_builder.build_from_index(self.index_result, repo_id=self.id)
             
-            # Initialize hybrid retriever
+            # Incremental Update Strategy
+            graph_node_count = self.graph_store.get_stats().get("node_count", 0)
+            
+            if incremental and graph_node_count > 0:
+                # Update only changed files (remove stale, add new)
+                for file_result in all_file_results:
+                    self.graph_builder.update_file(file_result, self.id)
+            else:
+                # Full rebuild
+                self.graph_builder.build_from_index(self.index_result, repo_id=self.id)
+            
+            # Link graph nodes to chunks for bidirectional lookup
+            self._link_nodes_to_chunks(all_chunks)
+
             self.retriever = create_hybrid_retriever(
                 vector_store=self.vector_store,
-                graph_store=self.graph_store
+                graph_store=self.graph_store,
+                embedding_generator=self.embed_gen,
+                graphrag_pipeline=self.graphrag_pipeline,
+                graphrag_state=self.graphrag_state,
+                llm_client=self.llm_client
             )
         
         # Save index state
@@ -376,6 +426,39 @@ class MockSandbox:
         
         self.status = "indexed"
         return self.index_result
+    
+    def _link_nodes_to_chunks(self, chunks: List[Chunk]):
+        """Link graph nodes to their corresponding chunks for bidirectional access."""
+        if not self.graph_builder:
+            return
+        
+        for chunk in chunks:
+            chunk_id = chunk.id
+            metadata = chunk.metadata
+            
+            # Symbol chunks have a direct node mapping
+            symbol_name = metadata.get("name")
+            file_path = metadata.get("file")
+            
+            if symbol_name and file_path:
+                # Find the corresponding graph node
+                # Node ID format: {repo}:{file}:{type}:{name}
+                node_type = metadata.get("type", "function")
+                potential_node_id = f"{self.id}:{file_path}:{node_type}:{symbol_name}"
+                
+                # Check if node exists
+                node = self.graph_store.get_node(potential_node_id)
+                if node:
+                    self.graph_builder.link_node_to_chunk(node.id, chunk_id)
+                else:
+                    # Try searching for the node by name
+                    from src.graph.schema import GraphQuery
+                    query = GraphQuery(text=symbol_name, repos=[self.id], limit=5)
+                    results = self.graph_store.search_nodes(query)
+                    for result in results:
+                        if result.node.name == symbol_name and result.node.file == file_path:
+                            self.graph_builder.link_node_to_chunk(result.node.id, chunk_id)
+                            break
     
     async def enrich_symbols(
         self, 
@@ -487,27 +570,104 @@ class MockSandbox:
     # ============ Graph RAG Methods ============
     
     async def search(
-        self, 
-        query: str, 
+        self,
+        query: str,
         strategy: SearchStrategy = SearchStrategy.HYBRID,
         top_k: int = 10
     ) -> List[RetrievalResult]:
-        """
-        Search for code using hybrid retrieval (vector + graph).
-        
-        Args:
-            query: Natural language query (e.g., "find authentication logic")
-            strategy: Search strategy (HYBRID, VECTOR_ONLY, GRAPH_ONLY, KEYWORD)
-            top_k: Number of results to return
-            
-        Returns:
-            List of RetrievalResult with matched code
-        """
         if not self.retriever:
             raise RuntimeError("Graph not initialized. Run index() first or enable_graph=True")
-        
-        config = HybridSearchConfig(top_k=top_k, repos=[self.id])
-        return await self.retriever.retrieve(query, strategy=strategy, config=config)
+
+        # 1. Sanitize query (returns str or raises SecurityError)
+        try:
+            safe_query = self._query_sanitizer.sanitize(query)
+        except Exception as e:
+            logger.warning(f"Query sanitization raised: {e}")
+            safe_query = query.strip()
+
+        # 2. Start trace
+        trace = self._query_tracer.start_trace(safe_query)
+
+        try:
+            # 3. Classify intent
+            span_intent = trace.create_span("intent_classification", kind=SpanKind.INTERNAL)
+            intent_result = self._intent_classifier.classify(safe_query)
+            span_intent.finish()
+
+            # 4. Configure retrieval based on policy
+            policy = self._policy_engine.get_policy(intent_result)
+            
+            # SEMANTIC ROUTING: Optimize strategy based on query intent and scope
+            optimized_strategy = strategy
+            if intent_result.scope in [QueryScope.FUNCTION, QueryScope.CLASS, QueryScope.FILE]:
+                # Specific lookups: Use local graph search, skip global communities
+                optimized_strategy = SearchStrategy.GRAPH_ONLY if strategy == SearchStrategy.AUTO else strategy
+                policy.use_community_context = False
+            elif intent_result.intent == QueryIntent.ARCHITECTURE:
+                # Architecture questions: Use GraphRAG global search, skip fine-grained vector search
+                optimized_strategy = SearchStrategy.GRAPHRAG_GLOBAL
+                policy.use_community_context = True
+            elif intent_result.intent in [QueryIntent.EXPLANATION, QueryIntent.DEBUGGING]:
+                # Explanations/debugging: Hybrid approach with full context
+                optimized_strategy = SearchStrategy.HYBRID
+                policy.use_community_context = True
+            
+            config = HybridSearchConfig(
+                top_k=top_k,
+                repos=[self.id],
+                include_community_context=(
+                    policy.use_community_context
+                    and self.graphrag_state is not None
+                    and self.graphrag_state.communities is not None
+                ),
+                use_hyde=policy.use_hyde,
+                decompose=policy.decompose
+            )
+
+            span_retrieval = trace.create_span("retrieval", kind=SpanKind.RETRIEVAL)
+            try:
+                results = await self._cb_vector.call(
+                    self.retriever.retrieve,
+                    safe_query, strategy=strategy, config=config
+                )
+            except Exception as e:
+                logger.error(f"Vector retrieval failed (circuit breaker): {e}")
+                self._metrics.increment("retrieval.failures")
+                span_retrieval.finish(error=str(e))
+                results = []
+            else:
+                span_retrieval.finish()
+
+            # 5. Rerank results
+            if results:
+                span_rerank = trace.create_span("reranking", kind=SpanKind.INTERNAL)
+                # Convert RetrievalResult list to dicts for reranker
+                result_dicts = [
+                    {"content": r.content, "score": r.score, "metadata": r.metadata}
+                    for r in results
+                ]
+                reranked = self._context_reranker.rerank(
+                    results=result_dicts,
+                    query=safe_query,
+                    classified_query=intent_result,
+                    max_results=top_k
+                )
+                span_rerank.finish()
+                # reranked is List[RankedResult]; we return original results in new order
+                # Map back to original results by index
+                results = [
+                    results[rr.original_index]
+                    for rr in reranked
+                    if rr.original_index < len(results)
+                ]
+
+            # 6. Record metrics
+            self._metrics.increment("queries.total")
+            self._metrics.record("results.count", len(results))
+
+            return results
+        finally:
+            self._query_tracer.finish_trace(trace.trace_id)
     
     def search_graph(
         self, 
@@ -876,15 +1036,18 @@ class MockSandbox:
                 index_result=self.index_result,
                 code_chunks=code_chunks
             )
-            
+
+            if self.retriever:
+                self.retriever.set_graphrag(self.graphrag_pipeline, self.graphrag_state)
+
             logger.info(
                 f"[GraphRAG] Processing complete: "
                 f"{self.graphrag_state.total_nodes} nodes, "
                 f"{self.graphrag_state.total_communities} communities"
             )
-            
+
             return self.graphrag_state
-            
+
         except Exception as e:
             logger.error(f"[GraphRAG] Processing failed: {e}")
             raise

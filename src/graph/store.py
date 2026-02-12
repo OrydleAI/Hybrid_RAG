@@ -145,6 +145,15 @@ class InMemoryGraphStore(GraphStore):
         if edge.target not in self._nodes:
             raise ValueError(f"Target node not found: {edge.target}")
         
+        # Check for cycles in CALLS edges (should form a DAG)
+        if edge.type == EdgeType.CALLS:
+            if self._would_create_cycle(edge.source, edge.target):
+                import logging
+                logging.getLogger(__name__).warning(
+                    f"Skipping CALLS edge {edge.source} -> {edge.target}: would create cycle"
+                )
+                return
+        
         # Remove old adjacency if updating
         if edge.id in self._edges:
             old_edge = self._edges[edge.id]
@@ -439,6 +448,122 @@ class InMemoryGraphStore(GraphStore):
     def get_all_edges(self) -> List[GraphEdge]:
         """Get all edges in the graph."""
         return list(self._edges.values())
+    
+    def _would_create_cycle(self, source: str, target: str) -> bool:
+        """Check if adding an edge would create a cycle (for CALLS edges)."""
+        # DFS to check if there's already a path from target to source
+        # If yes, adding source->target would create a cycle
+        visited = set()
+        
+        def has_path(start: str, end: str) -> bool:
+            if start == end:
+                return True
+            if start in visited:
+                return False
+            
+            visited.add(start)
+            
+            # Follow only CALLS edges
+            for edge_id in self._outgoing.get(start, set()):
+                edge = self._edges.get(edge_id)
+                if edge and edge.type == EdgeType.CALLS:
+                    if has_path(edge.target, end):
+                        return True
+            
+            return False
+        
+        return has_path(target, source)
+    
+    def detect_cycles(self, edge_type: Optional[EdgeType] = None) -> List[List[str]]:
+        """Detect all cycles in the graph.
+        
+        Args:
+            edge_type: Only check cycles for specific edge type (e.g., CALLS)
+        
+        Returns:
+            List of cycles, where each cycle is a list of node IDs
+        """
+        visited = set()
+        rec_stack = set()
+        cycles = []
+        
+        def dfs(node_id: str, path: List[str]):
+            visited.add(node_id)
+            rec_stack.add(node_id)
+            path.append(node_id)
+            
+            for edge_id in self._outgoing.get(node_id, set()):
+                edge = self._edges.get(edge_id)
+                if not edge:
+                    continue
+                
+                # Filter by edge type if specified
+                if edge_type and edge.type != edge_type:
+                    continue
+                
+                neighbor = edge.target
+                
+                if neighbor not in visited:
+                    dfs(neighbor, path.copy())
+                elif neighbor in rec_stack:
+                    # Found a cycle
+                    cycle_start = path.index(neighbor)
+                    cycle = path[cycle_start:] + [neighbor]
+                    if cycle not in cycles:
+                        cycles.append(cycle)
+            
+            path.pop()
+            rec_stack.discard(node_id)
+        
+        for node_id in self._nodes:
+            if node_id not in visited:
+                dfs(node_id, [])
+        
+        return cycles
+    
+    def validate_graph_integrity(self) -> Dict[str, Any]:
+        """Validate graph structure and return integrity report.
+        
+        Returns:
+            Dictionary with validation results
+        """
+        issues = []
+        
+        # Check 1: All edges reference valid nodes
+        orphan_edges = []
+        for edge_id, edge in self._edges.items():
+            if edge.source not in self._nodes:
+                orphan_edges.append(f"Edge {edge_id} has missing source: {edge.source}")
+            if edge.target not in self._nodes:
+                orphan_edges.append(f"Edge {edge_id} has missing target: {edge.target}")
+        
+        if orphan_edges:
+            issues.append({"type": "orphan_edges", "count": len(orphan_edges), "examples": orphan_edges[:5]})
+        
+        # Check 2: No cycles in CALLS edges
+        calls_cycles = self.detect_cycles(EdgeType.CALLS)
+        if calls_cycles:
+            issues.append({
+                "type": "calls_cycles",
+                "count": len(calls_cycles),
+                "examples": [" -> ".join(cycle) for cycle in calls_cycles[:3]]
+            })
+        
+        # Check 3: Node type indexes are synchronized
+        index_mismatches = []
+        for node_id, node in self._nodes.items():
+            if node_id not in self._by_type[node.type]:
+                index_mismatches.append(f"Node {node_id} not in type index {node.type}")
+        
+        if index_mismatches:
+            issues.append({"type": "index_mismatch", "count": len(index_mismatches), "examples": index_mismatches[:5]})
+        
+        return {
+            "valid": len(issues) == 0,
+            "total_nodes": len(self._nodes),
+            "total_edges": len(self._edges),
+            "issues": issues
+        }
     
     def get_nodes_by_type(self, node_type: NodeType) -> List[GraphNode]:
         """Get all nodes of a specific type."""

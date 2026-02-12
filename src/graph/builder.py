@@ -43,22 +43,45 @@ class GraphBuilder:
     """
     
     def __init__(self, graph_store: Optional[GraphStore] = None):
-        """
-        Initialize the graph builder.
-        
-        Args:
-            graph_store: GraphStore instance (creates InMemoryGraphStore if None)
-        """
         self.graph = graph_store or InMemoryGraphStore()
         self._api_patterns = self._compile_api_patterns()
+        self._data_flow_patterns = self._compile_data_flow_patterns()
+        # Import BidirectionalEntityIndex
+        from src.storage.vector_store import BidirectionalEntityIndex
+        self.entity_index = BidirectionalEntityIndex()
+        self._file_node_map: Dict[str, Set[str]] = {}
     
     def _compile_api_patterns(self) -> Dict[str, re.Pattern]:
-        """Compile regex patterns for detecting API calls."""
         return {
             "fetch": re.compile(r'fetch\s*\(\s*[\'"`]([^\'"`]+)[\'"`]'),
             "axios": re.compile(r'axios\.(get|post|put|delete|patch)\s*\(\s*[\'"`]([^\'"`]+)[\'"`]'),
             "requests": re.compile(r'requests\.(get|post|put|delete|patch)\s*\(\s*[\'"`]([^\'"`]+)[\'"`]'),
             "http": re.compile(r'http\.(Get|Post|Put|Delete)\s*\(\s*[\'"`]([^\'"`]+)[\'"`]'),
+        }
+
+    def _compile_data_flow_patterns(self) -> Dict[str, List[re.Pattern]]:
+        return {
+            "reads": [
+                re.compile(r'\bself\.(\w+)\b(?!\s*[=\(])'),
+                re.compile(r'\b(\w+)\.(read|get|load|fetch|query)\b'),
+            ],
+            "writes": [
+                re.compile(r'\bself\.(\w+)\s*='),
+                re.compile(r'\b(\w+)\.(write|set|save|store|update|put)\b'),
+            ],
+            "mutates": [
+                re.compile(r'\b(\w+)\.(append|extend|insert|pop|remove|clear|sort)\b'),
+                re.compile(r'\b(\w+)\s*\+='),
+                re.compile(r'\b(\w+)\s*\[.+\]\s*='),
+            ],
+            "throws": [
+                re.compile(r'\braise\s+(\w+)'),
+                re.compile(r'\bthrow\s+new\s+(\w+)'),
+            ],
+            "returns": [
+                re.compile(r'\breturn\s+(\w+)'),
+                re.compile(r'->\s*(\w+)'),
+            ],
         }
     
     def build_from_index(
@@ -66,27 +89,131 @@ class GraphBuilder:
         index_result: IndexResult,
         repo_id: Optional[str] = None
     ) -> GraphStore:
-        """
-        Build graph from IndexResult.
-        
-        Args:
-            index_result: Result from indexing pipeline
-            repo_id: Repository identifier (uses sandbox_id if not provided)
-            
-        Returns:
-            GraphStore with populated nodes and edges
-        """
         repo_id = repo_id or index_result.sandbox_id or "default"
         
-        # Create repository node (Tier 1)
         repo_node = self._create_repo_node(repo_id, index_result)
         self.graph.add_node(repo_node)
         
-        # Process each file
         for file_result in index_result.files:
             self._process_file(file_result, repo_id)
         
+        self._enrich_with_data_flow(index_result, repo_id)
+        self._compute_node_importance()
+        
         return self.graph
+
+    def update_file(self, file_result: FileParseResult, repo_id: str) -> None:
+        file_path = file_result.file
+        stale_ids = self._file_node_map.get(file_path, set())
+        for node_id in stale_ids:
+            neighbors = self.graph.get_neighbors(node_id)
+            for _, edge in neighbors:
+                try:
+                    self.graph.remove_edge(edge.id)
+                except Exception:
+                    pass
+            try:
+                self.graph.remove_node(node_id)
+            except Exception:
+                pass
+            self._entity_to_chunks.pop(node_id, None)
+
+        stale_chunk_ids = [cid for cid, ents in self._chunk_to_entities.items()
+                          if any(e in stale_ids for e in ents)]
+        for cid in stale_chunk_ids:
+            self._chunk_to_entities.pop(cid, None)
+
+        self._file_node_map[file_path] = set()
+        self._process_file(file_result, repo_id)
+        self._compute_node_importance()
+
+    def register_chunk_entity_link(self, chunk_id: str, entity_id: str) -> None:
+        self._entity_to_chunks.setdefault(entity_id, set()).add(chunk_id)
+        self._chunk_to_entities.setdefault(chunk_id, set()).add(entity_id)
+
+    def get_chunks_for_entity(self, entity_id: str) -> Set[str]:
+        return self._entity_to_chunks.get(entity_id, set())
+
+    def get_entities_for_chunk(self, chunk_id: str) -> Set[str]:
+        return self._chunk_to_entities.get(chunk_id, set())
+
+    def get_bidirectional_index(self) -> Dict[str, Any]:
+        return {
+            "entity_to_chunks": {k: list(v) for k, v in self._entity_to_chunks.items()},
+            "chunk_to_entities": {k: list(v) for k, v in self._chunk_to_entities.items()},
+        }
+
+    def _enrich_with_data_flow(self, index_result: IndexResult, repo_id: str) -> None:
+        for file_result in index_result.files:
+            for symbol in file_result.symbols:
+                body = ""
+                if hasattr(symbol, 'metadata') and symbol.metadata:
+                    body = symbol.metadata.get("body", "")
+                if not body:
+                    parts = []
+                    if symbol.signature:
+                        parts.append(symbol.signature)
+                    if symbol.docstring:
+                        parts.append(symbol.docstring)
+                    body = "\n".join(parts)
+
+                for pattern_type, patterns in self._data_flow_patterns.items():
+                    targets: Set[str] = set()
+                    for pat in patterns:
+                        for match in pat.finditer(body):
+                            target_name = match.group(1) if match.lastindex else match.group(0)
+                            targets.add(target_name)
+
+                    edge_type_map = {
+                        "reads": EdgeType.READS,
+                        "writes": EdgeType.WRITES,
+                        "mutates": EdgeType.MUTATES,
+                        "throws": EdgeType.THROWS,
+                        "returns": EdgeType.RETURNS,
+                    }
+                    edge_type = edge_type_map.get(pattern_type)
+                    if not edge_type:
+                        continue
+
+                    for target_name in targets:
+                        target_nodes = [
+                            n for n in self.graph.get_all_nodes()
+                            if n.name == target_name and n.repo == repo_id
+                        ]
+                        for target_node in target_nodes[:3]:
+                            edge_id = GraphEdge.create_id(symbol.id, target_node.id, edge_type)
+                            existing = self.graph.get_edge(edge_id) if hasattr(self.graph, 'get_edge') else None
+                            if not existing:
+                                try:
+                                    self.graph.add_edge(GraphEdge(
+                                        id=edge_id,
+                                        source=symbol.id,
+                                        target=target_node.id,
+                                        type=edge_type,
+                                        metadata={"pattern": pattern_type}
+                                    ))
+                                except (ValueError, Exception):
+                                    pass
+
+    def _compute_node_importance(self) -> None:
+        ref_counts: Dict[str, int] = {}
+        call_counts: Dict[str, int] = {}
+
+        for edge in self.graph.get_all_edges():
+            if edge.type == EdgeType.REFERENCES:
+                ref_counts[edge.target] = ref_counts.get(edge.target, 0) + 1
+            elif edge.type == EdgeType.CALLS:
+                call_counts[edge.target] = call_counts.get(edge.target, 0) + 1
+
+        for node in self.graph.get_all_nodes():
+            node.reference_count = ref_counts.get(node.id, 0)
+            node.call_count = call_counts.get(node.id, 0)
+            node.importance = (node.reference_count * 1.0) + (node.call_count * 2.0)
+            if node.type in (NodeType.CLASS, NodeType.INTERFACE):
+                node.importance *= 1.5
+            elif node.type == NodeType.FILE:
+                node.importance *= 1.2
+            self.graph.add_node(node)
     
     def _create_repo_node(self, repo_id: str, index_result: IndexResult) -> GraphNode:
         """Create the repository root node."""
@@ -177,6 +304,18 @@ class GraphBuilder:
                 "export_count": len(file_result.exports),
             }
         )
+    
+    def link_node_to_chunk(self, node_id: str, chunk_id: str):
+        """Link a graph node to a vector chunk for bidirectional lookup."""
+        self.entity_index.add_mapping(node_id, chunk_id)
+    
+    def get_chunks_for_node(self, node_id: str) -> List[str]:
+        """Get all chunk IDs associated with a graph node."""
+        return self.entity_index.get_chunks_for_entity(node_id)
+    
+    def get_nodes_for_chunk(self, chunk_id: str) -> List[str]:
+        """Get all graph node IDs associated with a chunk."""
+        return self.entity_index.get_entities_for_chunk(chunk_id)
     
     def _create_symbol_node(self, symbol: Symbol, repo_id: str) -> GraphNode:
         """Create a node from a Symbol."""

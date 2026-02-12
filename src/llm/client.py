@@ -288,7 +288,6 @@ Guidelines:
         used_retrievals = []
         
         for i, result in enumerate(context[:max_retrievals]):
-            # Prepare metadata
             metadata = {
                 "id": result.id,
                 "file": result.file or "unknown",
@@ -297,32 +296,44 @@ Guidelines:
                 "score": round(result.score, 3),
                 "source": result.source
             }
-            
-            # Redact and truncate content
+
             content = self._redact_secrets(result.content)
             content = self._truncate_content(content, max_chars=400)
-            
-            # Build reasoning hint
+
             if result.source == "vector":
                 reason = f"High semantic similarity ({result.score:.2f}) to query"
             elif result.source == "graph":
                 reason = f"Graph relationship: {result.path[0] if result.path else 'structural match'}"
             elif result.source == "keyword":
                 reason = f"Keyword match (score: {result.score:.2f})"
+            elif result.source in ("graphrag_global", "graphrag_local", "community_summary"):
+                reason = f"GraphRAG {result.source} context"
             else:
                 reason = f"Matched via {result.source}"
-            
+
             context_part = f"""--- RETRIEVAL {i + 1} ---
 {json.dumps(metadata)}
 ```
 {content}
 ```
 REASON: {reason}"""
-            
+
             context_parts.append(context_part)
             used_retrievals.append(metadata)
         
         context_block = "\n\n".join(context_parts) if context_parts else "No relevant context found."
+
+        graphrag_sources = [r for r in context[:max_retrievals] if r.source in ("graphrag_global", "graphrag_local", "community_summary")]
+        graphrag_block = ""
+        if graphrag_sources:
+            overview_parts = []
+            for r in graphrag_sources:
+                overview_parts.append(r.content[:500])
+            graphrag_block = f"""
+
+<architectural_overview>
+{chr(10).join(overview_parts)}
+</architectural_overview>"""
         
         # Build memory context section if memory manager available
         memory_context_block = ""
@@ -355,14 +366,13 @@ Instructions:
 - Include a brief reasoning trace showing which retrievals you used
 - If the context doesn't contain enough information, say so"""
 
-        # Assemble full prompt with optional memory context
         full_prompt = f"""<system>
 {system_msg}
 </system>
 
 <context>
 {context_block}
-</context>{memory_context_block}
+</context>{graphrag_block}{memory_context_block}
 
 <user>
 {user_msg}
@@ -787,8 +797,54 @@ Instructions:
         """
         self.memory_manager = memory_manager
     
+    async def complete(
+        self,
+        prompt: str,
+        system_prompt: Optional[str] = None,
+        model_preference: Optional[str] = None,
+        max_tokens: int = 1000
+    ) -> str:
+        """
+        Generic text completion (for HyDE, summarization, etc.).
+        
+        Args:
+            prompt: User prompt
+            system_prompt: Optional system instruction
+            model_preference: Preferred provider
+            max_tokens: Max output tokens
+            
+        Returns:
+            Generated text string
+        """
+        full_prompt = prompt
+        if system_prompt:
+            full_prompt = f"<system>{system_prompt}</system>\n<user>{prompt}</user>"
+            
+        provider, api_key = self._get_available_provider(model_preference)
+        model = self.config.default_models.get(provider.value, "claude-sonnet-4-20250514")
+        
+        try:
+            if provider == LLMProvider.ANTHROPIC:
+                text, _, _ = await self._call_with_retry(
+                    self._call_anthropic, full_prompt, api_key, model, max_tokens
+                )
+            elif provider == LLMProvider.OPENAI:
+                text, _, _ = await self._call_with_retry(
+                    self._call_openai, full_prompt, api_key, model, max_tokens
+                )
+            elif provider == LLMProvider.GEMINI:
+                text, _, _ = await self._call_with_retry(
+                    self._call_gemini, full_prompt, api_key, model, max_tokens
+                )
+            else:
+                return "Mock completion response"
+                
+            return text
+        except Exception as e:
+            print(f"Error in LLM completion: {e}")
+            return ""
+
     def get_metrics(self) -> Dict[str, Any]:
-        """Get client metrics including memory statistics."""
         metrics = self.metrics.copy()
         if self.memory_manager:
             metrics["memory_enabled"] = True
@@ -797,26 +853,75 @@ Instructions:
             metrics["memory_enabled"] = False
         return metrics
 
+    async def enhance_query_hyde(
+        self,
+        user_query: str,
+        model_preference: Optional[str] = None
+    ) -> str:
+        provider, api_key = self._get_available_provider(model_preference)
+        model = self.config.default_models.get(provider.value, "claude-sonnet-4-20250514")
 
-# Factory function
+        hyde_prompt = f"""<system>
+You are a code search assistant. Given a developer question, generate a hypothetical code snippet or documentation passage that would perfectly answer the question. Output ONLY the hypothetical document, nothing else.
+</system>
+<user>
+Question: {user_query}
+
+Generate a short hypothetical code snippet or documentation that answers this question:
+</user>"""
+
+        try:
+            if provider == LLMProvider.ANTHROPIC:
+                text, _, _ = await self._call_with_retry(
+                    self._call_anthropic, hyde_prompt, api_key, model, 400
+                )
+            elif provider == LLMProvider.OPENAI:
+                text, _, _ = await self._call_with_retry(
+                    self._call_openai, hyde_prompt, api_key, model, 400
+                )
+            elif provider == LLMProvider.GEMINI:
+                text, _, _ = await self._call_with_retry(
+                    self._call_gemini, hyde_prompt, api_key, model, 400
+                )
+            else:
+                return user_query
+
+            return f"{user_query}\n\n{text.strip()}"
+        except Exception:
+            return user_query
+
+    def decompose_query(self, query: str) -> List[str]:
+        query_lower = query.lower()
+
+        conjunctions = [" and ", " also ", " plus ", " as well as "]
+        for conj in conjunctions:
+            if conj in query_lower:
+                parts = query.split(conj, 1)
+                if len(parts) == 2 and len(parts[0].strip()) > 10 and len(parts[1].strip()) > 10:
+                    return [parts[0].strip(), parts[1].strip()]
+
+        if len(query.split()) > 20:
+            question_words = ["how", "what", "where", "why", "which", "when"]
+            sentences = [s.strip() for s in query.replace("?", "?||").replace(".", ".  ||").split("||") if s.strip()]
+            if len(sentences) > 1:
+                sub_queries = []
+                for s in sentences:
+                    s_lower = s.lower().strip()
+                    if any(s_lower.startswith(w) for w in question_words) or "?" in s:
+                        sub_queries.append(s)
+                if len(sub_queries) > 1:
+                    return sub_queries[:3]
+
+        return [query]
+
+
 def create_llm_client(
     cache_enabled: bool = True,
     config: Optional[LLMConfig] = None,
     memory_manager: Optional["MemoryManager"] = None
 ) -> LLMClient:
-    """
-    Create an LLM client with default configuration.
-    
-    Args:
-        cache_enabled: Enable response caching
-        config: LLM configuration
-        memory_manager: Optional memory manager for contextual memory
-        
-    Returns:
-        Configured LLMClient instance
-    """
     return LLMClient(
-        config=config, 
+        config=config,
         cache_enabled=cache_enabled,
         memory_manager=memory_manager
     )

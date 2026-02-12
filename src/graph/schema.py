@@ -50,30 +50,38 @@ class EdgeType(str, Enum):
     
     Structural edges: CONTAINS, DEFINED_IN
     Dependency edges: IMPORTS, EXPORTS, CALLS, REFERENCES
+    Data-flow edges: READS, WRITES, MUTATES, THROWS, RETURNS
+    Hierarchy edges: OVERRIDES, OWNS, INITIALIZES
     Cross-repo edges: API_CALLS, DEPENDS_ON
     Community edges: MEMBER_OF, SUMMARIZES
     """
-    # Structural relationships
-    CONTAINS = "contains"          # File contains class/function
-    DEFINED_IN = "defined_in"      # Symbol defined in file
-    
-    # Code dependencies
-    IMPORTS = "imports"            # File/module imports another
-    EXPORTS = "exports"            # Module exports symbol
-    CALLS = "calls"                # Function/method calls another
-    REFERENCES = "references"      # Symbol references another
-    EXTENDS = "extends"            # Class extends another
-    IMPLEMENTS = "implements"      # Class implements interface
-    
-    # Cross-repository relationships
-    API_CALLS = "api_calls"        # HTTP/RPC call to another service
-    DEPENDS_ON = "depends_on"      # Package/repo dependency
-    
-    # Community relationships (GraphRAG)
-    MEMBER_OF = "member_of"        # Node belongs to community
-    SUMMARIZES = "summarizes"      # Community summarizes nodes
-    SIMILAR_TO = "similar_to"      # Semantic similarity
-    RELATED_TO = "related_to"      # General relationship
+    CONTAINS = "contains"
+    DEFINED_IN = "defined_in"
+
+    IMPORTS = "imports"
+    EXPORTS = "exports"
+    CALLS = "calls"
+    REFERENCES = "references"
+    EXTENDS = "extends"
+    IMPLEMENTS = "implements"
+
+    READS = "reads"
+    WRITES = "writes"
+    MUTATES = "mutates"
+    THROWS = "throws"
+    RETURNS = "returns"
+
+    OVERRIDES = "overrides"
+    OWNS = "owns"
+    INITIALIZES = "initializes"
+
+    API_CALLS = "api_calls"
+    DEPENDS_ON = "depends_on"
+
+    MEMBER_OF = "member_of"
+    SUMMARIZES = "summarizes"
+    SIMILAR_TO = "similar_to"
+    RELATED_TO = "related_to"
 
 
 class GraphNode(BaseModel):
@@ -101,6 +109,9 @@ class GraphNode(BaseModel):
     # Graph metadata
     tier: int = Field(default=2, description="Hierarchy tier (1=global, 2=repo, 3=detail)")
     metadata: Dict[str, Any] = Field(default_factory=dict, description="Additional metadata")
+    importance: float = Field(default=0.0, description="Computed importance from reference count + call count")
+    reference_count: int = Field(default=0, description="Number of incoming references")
+    call_count: int = Field(default=0, description="Number of times this symbol is called")
     
     # Timestamps
     created_at: datetime = Field(default_factory=datetime.now)
