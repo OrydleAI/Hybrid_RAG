@@ -399,6 +399,8 @@ faiss_gpu_test/
 # -----------------
 validate_implementation.py
 validation_output.txt
+demo_features.py
+HYBRID_RAG_IMPLEMENTATION.md
 
 # ============================================
 # Documentation Build
