@@ -9,6 +9,10 @@ from src.graph.retriever import (
     HybridRetriever, HybridSearchConfig, SearchStrategy, 
     RetrievalResult, create_hybrid_retriever
 )
+from src.graph.query_enhancer import (
+    QueryEnhancer, QueryExpansionConfig, ExpansionStrategy,
+    MultiQueryMetrics
+)
 
 # Microsoft GraphRAG-style components
 from src.graph.extraction import (
@@ -49,6 +53,9 @@ __all__ = [
     # Retriever
     "HybridRetriever", "HybridSearchConfig", "SearchStrategy",
     "RetrievalResult", "create_hybrid_retriever",
+    # Query Enhancement
+    "QueryEnhancer", "QueryExpansionConfig", "ExpansionStrategy",
+    "MultiQueryMetrics",
     # GraphRAG - Extraction
     "EntityExtractor", "EntityType", "RelationType",
     "ExtractedEntity", "ExtractedRelationship", "ExtractedClaim", "ExtractionResult",
